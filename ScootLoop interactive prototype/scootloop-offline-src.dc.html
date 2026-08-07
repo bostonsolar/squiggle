@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4E4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="ext-resource-dependency" content="https://unpkg.com/react@18.3.1/umd/react.production.min.js" data-resource-id="https://unpkg.com/react@18.3.1/umd/react.production.min.js" />
+<meta name="ext-resource-dependency" content="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" data-resource-id="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" />
+<template id="__bundler_thumbnail" data-bg-color="#E7DCC3">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#E7DCC3"/>
+    <circle cx="600" cy="400" r="150" fill="none" stroke="#F1740A" stroke-width="44" stroke-dasharray="640 300" stroke-linecap="round"/>
+    <circle cx="600" cy="250" r="40" fill="#0E8F84" stroke="#26221B" stroke-width="14"/>
+  </svg>
+</template>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Archivo+Black&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  body { background: #FBF4E4; -webkit-text-size-adjust: 100%; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+  button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  input, button { font-size: 16px; }
+  #dc-root, #dc-root > *, x-dc, x-dc > * { height: 100%; }
+  #dc-root > * { display: flex; justify-content: center; }
+  a { color: #0E8F84; text-decoration: none; }
+  a:hover { color: #0A6B62; }
+  input { font-family: 'Archivo', sans-serif; }
+  input:focus { outline: none; }
+  .leaflet-container { background: #EFE7D6; }
+  @keyframes sl-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes sl-pop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes sl-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+</style>
+
+</helmet>
+<div style="position:relative;width:100%;max-width:560px;height:100%;margin:0 auto;background:#FBF4E4;overflow:hidden;color:#26221B;font-family:'Archivo',sans-serif;">
+
+      <div ref="{{ mapRef }}" style="{{ mapWrapStyle }}">
+        <div style="position:absolute;bottom:3px;left:6px;z-index:800;font-size:8px;color:#26221B;opacity:.55;pointer-events:none;">© OpenStreetMap</div>
+      </div>
+
+      <sc-if value="{{ showHome }}" hint-placeholder-val="{{ true }}">
+        <div data-screen-label="Home" style="position:absolute;left:14px;top:calc(env(safe-area-inset-top, 0px) + 12px);z-index:3;font-family:'Archivo Black',sans-serif;font-size:20px;letter-spacing:.3px;background:#FBF4E4;border:2.5px solid #26221B;border-radius:999px;padding:10px 16px;box-shadow:3px 3px 0 #26221B;">SCOOT<span style="color:#F1740A;">LOOP</span></div>
+        <div style="position:absolute;right:14px;top:calc(env(safe-area-inset-top, 0px) + 12px);z-index:3;display:flex;gap:8px;">
+          <button onClick="{{ openSaved }}" style="font-family:'Archivo Black',sans-serif;font-size:12px;letter-spacing:1px;background:#FBF4E4;border:2.5px solid #26221B;border-radius:999px;padding:12px 15px;cursor:pointer;box-shadow:3px 3px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">SAVED</button>
+          <button onClick="{{ openSettings }}" style="font-family:'Archivo Black',sans-serif;font-size:12px;letter-spacing:1px;background:#FBF4E4;border:2.5px solid #26221B;border-radius:999px;padding:12px 15px;cursor:pointer;box-shadow:3px 3px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">TUNE</button>
+        </div>
+        <button onClick="{{ locateMe }}" style="{{ gpsBtnStyle }}" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">&#9678;</button>
+        <div style="{{ sheetStyle }}">
+          <div onPointerDown="{{ onSheetDown }}" onPointerMove="{{ onSheetMove }}" onPointerUp="{{ onSheetUp }}" onPointerCancel="{{ onSheetUp }}" style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0 6px;cursor:grab;touch-action:none;">
+            <div style="width:54px;height:6px;border-radius:99px;background:#CBBB95;"></div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#B2A68B;">{{ sheetHint }}</div>
+          </div>
+          <button onClick="{{ toggleStart }}" style="flex:0 0 auto;display:flex;align-items:center;gap:9px;background:none;border:none;padding:2px 0;cursor:pointer;font-family:'Archivo',sans-serif;text-align:left;">
+            <span style="font-size:11px;font-weight:700;letter-spacing:1.5px;color:#8A7F68;">FROM</span>
+            <span style="font-size:15px;font-weight:700;color:#0E8F84;border-bottom:2px dotted #0E8F84;">{{ startLabel }}</span>
+          </button>
+          <sc-if value="{{ showControls }}" hint-placeholder-val="{{ true }}">
+            <div style="flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;">
+              <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#8A7F68;">PICK A VIBE</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;">
+                <sc-for list="{{ styleCards }}" as="s" hint-placeholder-count="3">
+                  <button onClick="{{ s.select }}" style="{{ s.cardStyle }}">
+                    <span style="{{ s.dotStyle }}"></span>
+                    <span style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1.15;display:block;">{{ s.name }}</span>
+                    <span style="font-size:12px;font-weight:600;opacity:.7;">{{ s.range }}</span>
+                  </button>
+                </sc-for>
+              </div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#8A7F68;margin-top:4px;">HOW FAR?</div>
+              <div style="display:flex;gap:8px;">
+                <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4">
+                  <button onClick="{{ c.select }}" style="{{ c.style }}">{{ c.label }}<br><span style="font-weight:600;opacity:.75;font-size:11px;">{{ c.sub }}</span></button>
+                </sc-for>
+              </div>
+              <sc-if value="{{ showCustom }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;align-items:center;gap:10px;background:#F8E3C0;border:2px solid #26221B;border-radius:12px;padding:8px 10px;">
+                  <input value="{{ customMi }}" onChange="{{ onCustomMi }}" inputMode="decimal" style="width:60px;border:2px solid #26221B;border-radius:9px;padding:8px;font-family:'Archivo Black',sans-serif;font-size:16px;background:#FFFDF6;color:#26221B;text-align:center;">
+                  <span style="font-family:'Archivo Black',sans-serif;font-size:12px;letter-spacing:1px;">{{ customUnit }}</span>
+                  <span style="margin-left:auto;font-size:11px;font-weight:700;color:#8A7F68;">{{ customEta }}</span>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ showCompact }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#8A7F68;padding:2px 0 4px;">
+              <span style="{{ compactDot }}"></span>
+              <span style="color:#26221B;font-family:'Archivo Black',sans-serif;font-size:14px;">{{ compactVibe }}</span>
+              <span style="margin-left:auto;">{{ compactFar }}</span>
+            </div>
+          </sc-if>
+          <button onClick="{{ generate }}" style="flex:0 0 auto;height:62px;background:#F1740A;color:#26221B;border:3px solid #26221B;border-radius:16px;box-shadow:5px 5px 0 #26221B;font-family:'Archivo Black',sans-serif;font-size:20px;letter-spacing:1px;cursor:pointer;" style-active="transform:translate(4px,4px);box-shadow:1px 1px 0 #26221B;">GENERATE ROUTE</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showDeck }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Route deck" style="position:absolute;inset:0;background:#FBF4E4;z-index:6;box-sizing:border-box;padding:calc(env(safe-area-inset-top, 0px) + 12px) 16px calc(env(safe-area-inset-bottom, 0px) + 14px);display:flex;flex-direction:column;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <button onClick="{{ goHome }}" style="font-family:'Archivo Black',sans-serif;font-size:11px;letter-spacing:1px;background:#FFFDF6;border:2px solid #26221B;border-radius:999px;padding:10px 15px;cursor:pointer;box-shadow:2px 2px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:0 0 0 #26221B;">&#8592; HOME</button>
+            <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#8A7F68;">{{ deckCount }} IN THE PILE</div>
+          </div>
+          <div style="font-family:'Archivo Black',sans-serif;font-size:19px;margin:14px 0 4px;">PICK YOUR RIDE</div>
+          <div style="font-size:11px;font-weight:600;color:#8A7F68;margin-bottom:12px;">swipe right to stash · left to ditch · up to ride now</div>
+          <div style="position:relative;flex:1;">
+            <sc-if value="{{ deckEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;">
+                <div style="width:56px;height:56px;border:3px dashed #8A7F68;border-radius:16px;animation:sl-bob 2.4s ease-in-out infinite;"></div>
+                <div style="font-family:'Archivo Black',sans-serif;font-size:15px;">PILE'S EMPTY</div>
+                <button onClick="{{ moreCards }}" style="font-family:'Archivo Black',sans-serif;font-size:12px;letter-spacing:1px;background:#F1740A;border:3px solid #26221B;border-radius:14px;padding:13px 20px;cursor:pointer;box-shadow:4px 4px 0 #26221B;" style-active="transform:translate(3px,3px);box-shadow:1px 1px 0 #26221B;">DEAL THREE MORE</button>
+              </div>
+            </sc-if>
+            <sc-for list="{{ deckCards }}" as="card" hint-placeholder-count="2">
+              <div style="{{ card.style }}" onPointerDown="{{ card.onDown }}" onPointerMove="{{ card.onMove }}" onPointerUp="{{ card.onUp }}" onPointerCancel="{{ card.onUp }}">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                  <div style="font-family:'Archivo Black',sans-serif;font-size:18px;line-height:1.1;">{{ card.name }}</div>
+                  <div style="{{ card.badgeStyle }}">{{ card.badge }}</div>
+                </div>
+                <div style="display:flex;gap:14px;margin-top:6px;font-size:14px;font-weight:700;">
+                  <span>{{ card.dist }}</span>
+                  <span style="color:#8A7F68;">~{{ card.mins }}</span>
+                </div>
+                <div style="position:relative;flex:1;min-height:0;background:#EFE7D6;border:2px solid #26221B;border-radius:14px;margin-top:10px;overflow:hidden;">{{ card.preview }}</div>
+                <div style="display:flex;height:9px;border-radius:99px;overflow:hidden;border:2px solid #26221B;margin-top:10px;">
+                  <div style="{{ card.barLane }}"></div>
+                  <div style="{{ card.barPath }}"></div>
+                  <div style="{{ card.barStreet }}"></div>
+                </div>
+                <div style="font-size:10px;font-weight:700;color:#8A7F68;margin-top:5px;">{{ card.surfText }}</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+                  <sc-for list="{{ card.stats }}" as="stat" hint-placeholder-count="4">
+                    <div style="background:#F3EAD4;border:2px solid #26221B;border-radius:11px;padding:7px 9px;">
+                      <div style="font-size:9px;font-weight:700;letter-spacing:1.2px;color:#8A7F68;">{{ stat.label }}</div>
+                      <div style="font-family:'Archivo Black',sans-serif;font-size:16px;line-height:1.2;">{{ stat.value }}</div>
+                      <div style="font-size:10px;font-weight:600;color:#8A7F68;">{{ stat.note }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="margin-top:9px;font-size:10px;font-weight:700;letter-spacing:.3px;color:#8A7F68;">{{ card.wxLine }}</div>
+                <div style="{{ card.stashStamp }}">STASH</div>
+                <div style="{{ card.nopeStamp }}">NOPE</div>
+                <div style="{{ card.rideStamp }}">RIDE IT</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;">
+            <button onClick="{{ swipeLeft }}" style="width:56px;height:56px;border-radius:50%;background:#FBF4E4;color:#B4472E;border:3px solid #26221B;box-shadow:4px 4px 0 #26221B;font-family:'Archivo Black',sans-serif;font-size:18px;cursor:pointer;" style-active="transform:translate(3px,3px);box-shadow:1px 1px 0 #26221B;">&#10005;</button>
+            <button onClick="{{ swipeUp }}" style="height:56px;padding:0 22px;border-radius:999px;background:#F1740A;border:3px solid #26221B;box-shadow:4px 4px 0 #26221B;font-family:'Archivo Black',sans-serif;font-size:14px;letter-spacing:1px;cursor:pointer;" style-active="transform:translate(3px,3px);box-shadow:1px 1px 0 #26221B;">RIDE IT</button>
+            <button onClick="{{ swipeRight }}" style="width:56px;height:56px;border-radius:50%;background:#0E8F84;color:#FBF4E4;border:3px solid #26221B;box-shadow:4px 4px 0 #26221B;font-family:'Archivo Black',sans-serif;font-size:16px;cursor:pointer;" style-active="transform:translate(3px,3px);box-shadow:1px 1px 0 #26221B;">&#9733;</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showResult }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Route result" style="position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top, 0px) + 12px);z-index:5;display:flex;flex-direction:column;gap:10px;pointer-events:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;gap:8px;">
+              <button onClick="{{ goHome }}" style="pointer-events:auto;font-family:'Archivo Black',sans-serif;font-size:11px;letter-spacing:1px;background:#FBF4E4;border:2px solid #26221B;border-radius:999px;padding:10px 15px;cursor:pointer;box-shadow:3px 3px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">&#8592; HOME</button>
+              <sc-if value="{{ hasDeck }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ backToDeck }}" style="pointer-events:auto;font-family:'Archivo Black',sans-serif;font-size:11px;letter-spacing:1px;background:#FBF4E4;border:2px solid #26221B;border-radius:999px;padding:10px 15px;cursor:pointer;box-shadow:3px 3px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">THE PILE</button>
+              </sc-if>
+            </div>
+            <button onClick="{{ toggleCam }}" style="{{ camStyle }}" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">{{ camLabel }}</button>
+          </div>
+          <div style="pointer-events:auto;background:#FBF4E4;border:3px solid #26221B;border-radius:18px;box-shadow:5px 5px 0 #26221B;padding:14px 16px;animation:sl-pop .25s ease-out;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="font-family:'Archivo Black',sans-serif;font-size:17px;line-height:1.1;">{{ routeName }}</div>
+              <div style="{{ badgeStyle }}">{{ routeBadge }}</div>
+            </div>
+            <div style="display:flex;gap:14px;margin-top:8px;font-size:13px;font-weight:700;">
+              <span>{{ routeDist }}</span>
+              <span style="color:#8A7F68;">~{{ routeTime }}</span>
+              <span style="color:#8A7F68;">{{ stopCount }}</span>
+            </div>
+            <div style="display:flex;height:10px;border-radius:99px;overflow:hidden;border:2px solid #26221B;margin-top:10px;">
+              <div style="{{ barLane }}"></div>
+              <div style="{{ barPath }}"></div>
+              <div style="{{ barStreet }}"></div>
+            </div>
+            <div style="font-size:10px;font-weight:700;color:#8A7F68;margin-top:8px;">{{ routeExtras }}</div>
+            <div style="display:flex;gap:12px;margin-top:8px;font-size:9px;font-weight:700;letter-spacing:.5px;color:#8A7F68;">
+              <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#F1740A;margin-right:4px;"></span>{{ pctLane }} BIKE LANE</span>
+              <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#0E8F84;margin-right:4px;"></span>{{ pctPath }} PATH</span>
+              <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#D8C9A5;margin-right:4px;"></span>{{ pctStreet }} QUIET ST</span>
+            </div>
+          </div>
+        </div>
+        <div style="position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);z-index:5;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;gap:8px;">
+            <button onClick="{{ reroll }}" style="flex:1;font-family:'Archivo Black',sans-serif;font-size:11px;letter-spacing:.5px;background:#FBF4E4;border:2px solid #26221B;border-radius:12px;padding:13px 4px;cursor:pointer;box-shadow:3px 3px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">REROLL</button>
+            <button onClick="{{ saveRoute }}" style="flex:1;font-family:'Archivo Black',sans-serif;font-size:11px;letter-spacing:.5px;background:#FBF4E4;border:2px solid #26221B;border-radius:12px;padding:13px 4px;cursor:pointer;box-shadow:3px 3px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">{{ saveLabel }}</button>
+            <button onClick="{{ openAddStop }}" style="flex:1;font-family:'Archivo Black',sans-serif;font-size:11px;letter-spacing:.5px;background:#FBF4E4;border:2px solid #26221B;border-radius:12px;padding:13px 4px;cursor:pointer;box-shadow:3px 3px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">+ STOP</button>
+            <button onClick="{{ nope }}" style="flex:1;font-family:'Archivo Black',sans-serif;font-size:11px;letter-spacing:.5px;background:#FBF4E4;color:#B4472E;border:2px solid #26221B;border-radius:12px;padding:13px 4px;cursor:pointer;box-shadow:3px 3px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">NOPE</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button onClick="{{ openDirections }}" style="flex:1.6;font-family:'Archivo Black',sans-serif;font-size:11px;letter-spacing:.5px;background:#F8E3C0;border:2px solid #26221B;border-radius:12px;padding:13px 4px;cursor:pointer;box-shadow:3px 3px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">TURN-BY-TURN</button>
+            <button onClick="{{ openGoogle }}" style="flex:1;font-family:'Archivo Black',sans-serif;font-size:11px;letter-spacing:.5px;background:#FBF4E4;border:2px solid #26221B;border-radius:12px;padding:13px 4px;cursor:pointer;box-shadow:3px 3px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">GOOGLE</button>
+            <button onClick="{{ openApple }}" style="flex:1;font-family:'Archivo Black',sans-serif;font-size:11px;letter-spacing:.5px;background:#FBF4E4;border:2px solid #26221B;border-radius:12px;padding:13px 4px;cursor:pointer;box-shadow:3px 3px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">APPLE</button>
+          </div>
+          <button onClick="{{ startRide }}" style="height:54px;background:#0E8F84;color:#FBF4E4;border:3px solid #26221B;border-radius:14px;box-shadow:5px 5px 0 #26221B;font-family:'Archivo Black',sans-serif;font-size:16px;letter-spacing:1px;cursor:pointer;" style-active="transform:translate(4px,4px);box-shadow:1px 1px 0 #26221B;">START RIDE</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showRiding }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Riding" style="position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 12px);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;">
+          <div style="{{ gpsStyle }}">{{ gpsLabel }}</div>
+          <div style="background:#26221B;color:#FBF4E4;border-radius:999px;padding:10px 18px;font-family:'Archivo Black',sans-serif;font-size:13px;letter-spacing:.5px;box-shadow:0 4px 12px rgba(38,34,27,.35);">{{ rideStatus }}</div>
+        </div>
+        <div style="position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom, 0px) + 92px);z-index:5;display:flex;flex-direction:column;gap:10px;align-items:flex-end;">
+          <button onClick="{{ toggleCam }}" style="{{ camStyle }}" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">{{ camLabel }}</button>
+          <button onClick="{{ recenter }}" style="width:46px;height:46px;border-radius:50%;background:#FBF4E4;border:3px solid #26221B;box-shadow:3px 3px 0 #26221B;font-family:'Archivo Black',sans-serif;font-size:15px;cursor:pointer;" style-active="transform:translate(2px,2px);box-shadow:1px 1px 0 #26221B;">&#9678;</button>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom, 0px) + 18px);z-index:5;display:flex;justify-content:center;">
+          <button onClick="{{ endRide }}" style="background:#F1740A;border:3px solid #26221B;border-radius:14px;box-shadow:5px 5px 0 #26221B;font-family:'Archivo Black',sans-serif;font-size:14px;letter-spacing:1px;padding:14px 28px;cursor:pointer;" style-active="transform:translate(4px,4px);box-shadow:1px 1px 0 #26221B;">END RIDE</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showAddStop }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Add stop" style="position:absolute;left:0;right:0;top:32%;bottom:0;background:#FBF4E4;border-top:3px solid #26221B;border-radius:24px 24px 0 0;z-index:8;box-sizing:border-box;padding:12px 18px calc(env(safe-area-inset-bottom, 0px) + 16px);display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 24px rgba(38,34,27,.25);">
+          <div style="width:44px;height:5px;border-radius:99px;background:#D8C9A5;margin:0 auto;"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-family:'Archivo Black',sans-serif;font-size:17px;">ADD A STOP</div>
+            <button onClick="{{ closeAddStop }}" style="font-family:'Archivo Black',sans-serif;font-size:12px;background:#FFFDF6;border:2px solid #26221B;border-radius:999px;width:30px;height:30px;cursor:pointer;">&#10005;</button>
+          </div>
+          <input value="{{ searchQ }}" onChange="{{ onSearch }}" placeholder="coffee, bagels, a place…" style="border:2px solid #26221B;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;background:#FFFDF6;color:#26221B;box-shadow:3px 3px 0 #26221B;">
+          <sc-if value="{{ hasStops }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;color:#8A7F68;">ON THE ROUTE (AUTO-ORDERED)</div>
+              <sc-for list="{{ stopsList }}" as="st" hint-placeholder-count="1">
+                <div style="display:flex;align-items:center;gap:10px;background:#EFE3C8;border:2px solid #26221B;border-radius:12px;padding:8px 10px;">
+                  <span style="width:20px;height:20px;border-radius:6px;background:#0E8F84;color:#FBF4E4;font-family:'Archivo Black',sans-serif;font-size:11px;display:flex;align-items:center;justify-content:center;">{{ st.n }}</span>
+                  <span style="flex:1;font-weight:700;font-size:13px;">{{ st.name }}</span>
+                  <button onClick="{{ st.remove }}" style="background:none;border:none;font-family:'Archivo Black',sans-serif;font-size:13px;color:#B4472E;cursor:pointer;">&#10005;</button>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <div style="flex:1;overflow:auto;display:flex;flex-direction:column;">
+            <sc-for list="{{ results }}" as="r" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:2px dashed #D8C9A5;">
+                <div style="flex:1;">
+                  <div style="font-weight:700;font-size:14px;">{{ r.name }}</div>
+                  <div style="font-size:11px;color:#8A7F68;font-weight:600;">{{ r.meta }}</div>
+                </div>
+                <button onClick="{{ r.add }}" style="font-family:'Archivo Black',sans-serif;font-size:10px;letter-spacing:.5px;background:#F1740A;border:2px solid #26221B;border-radius:999px;padding:10px 14px;cursor:pointer;box-shadow:2px 2px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:0 0 0 #26221B;">+ ADD</button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showDirections }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Turn by turn" style="position:absolute;left:0;right:0;top:22%;bottom:0;background:#FBF4E4;border-top:3px solid #26221B;border-radius:24px 24px 0 0;z-index:8;box-sizing:border-box;padding:12px 18px calc(env(safe-area-inset-bottom, 0px) + 16px);display:flex;flex-direction:column;gap:8px;box-shadow:0 -8px 24px rgba(38,34,27,.25);">
+          <div style="width:44px;height:5px;border-radius:99px;background:#D8C9A5;margin:0 auto;"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-family:'Archivo Black',sans-serif;font-size:17px;">TURN BY TURN</div>
+            <button onClick="{{ closeDirections }}" style="font-family:'Archivo Black',sans-serif;font-size:12px;background:#FFFDF6;border:2px solid #26221B;border-radius:999px;width:30px;height:30px;cursor:pointer;">&#10005;</button>
+          </div>
+          <div style="font-size:11px;font-weight:600;color:#8A7F68;">{{ dirSummary }}</div>
+          <sc-if value="{{ hasDirs }}" hint-placeholder-val="{{ true }}">
+            <div style="flex:1;overflow:auto;display:flex;flex-direction:column;">
+              <sc-for list="{{ dirList }}" as="d" hint-placeholder-count="6">
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 2px;border-bottom:2px dashed #D8C9A5;">
+                  <span style="flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:#0E8F84;color:#FBF4E4;font-family:'Archivo Black',sans-serif;font-size:11px;display:flex;align-items:center;justify-content:center;">{{ d.n }}</span>
+                  <div style="flex:1;">
+                    <div style="font-weight:700;font-size:13px;line-height:1.3;">{{ d.text }}</div>
+                    <div style="font-size:11px;font-weight:600;color:#8A7F68;">{{ d.dist }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noDirs }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:600;color:#8A7F68;padding:0 20px;">No steps came back for this one — hit GOOGLE or APPLE to navigate it.</div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showSaved }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Saved routes" style="position:absolute;inset:0;background:#FBF4E4;z-index:7;box-sizing:border-box;padding:calc(env(safe-area-inset-top, 0px) + 12px) 18px calc(env(safe-area-inset-bottom, 0px) + 20px);display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button onClick="{{ goHome }}" style="font-family:'Archivo Black',sans-serif;font-size:11px;background:#FFFDF6;border:2px solid #26221B;border-radius:999px;padding:10px 15px;cursor:pointer;box-shadow:2px 2px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:0 0 0 #26221B;">&#8592;</button>
+            <div style="font-family:'Archivo Black',sans-serif;font-size:20px;">THE STASH</div>
+          </div>
+          <sc-if value="{{ hasSaved }}" hint-placeholder-val="{{ true }}">
+            <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;">
+              <sc-for list="{{ savedList }}" as="sv" hint-placeholder-count="2">
+                <div style="border:2px solid #26221B;border-radius:14px;background:#FFFDF6;padding:12px 14px;box-shadow:3px 3px 0 #26221B;">
+                  <div style="font-family:'Archivo Black',sans-serif;font-size:14px;">{{ sv.name }}</div>
+                  <div style="font-size:11px;font-weight:600;color:#8A7F68;margin-top:2px;">{{ sv.meta }}</div>
+                  <div style="display:flex;gap:8px;margin-top:10px;">
+                    <button onClick="{{ sv.load }}" style="font-family:'Archivo Black',sans-serif;font-size:10px;letter-spacing:.5px;background:#0E8F84;color:#FBF4E4;border:2px solid #26221B;border-radius:999px;padding:7px 12px;cursor:pointer;">RIDE IT</button>
+                    <button onClick="{{ sv.similar }}" style="font-family:'Archivo Black',sans-serif;font-size:10px;letter-spacing:.5px;background:#FBF4E4;border:2px solid #26221B;border-radius:999px;padding:7px 12px;cursor:pointer;">ANOTHER LIKE IT</button>
+                    <button onClick="{{ sv.del }}" style="margin-left:auto;font-family:'Archivo Black',sans-serif;font-size:11px;background:none;border:none;color:#B4472E;cursor:pointer;">&#10005;</button>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noSaved }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;">
+              <div style="width:56px;height:56px;border:3px dashed #8A7F68;border-radius:50%;animation:sl-bob 2.4s ease-in-out infinite;"></div>
+              <div style="font-family:'Archivo Black',sans-serif;font-size:15px;">NOTHING IN THE STASH</div>
+              <div style="font-size:12px;color:#8A7F68;font-weight:600;max-width:220px;">Generate a route you love, then smash SAVE.</div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showSettings }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Settings" style="position:absolute;inset:0;background:#FBF4E4;z-index:7;box-sizing:border-box;padding:calc(env(safe-area-inset-top, 0px) + 12px) 18px calc(env(safe-area-inset-bottom, 0px) + 20px);display:flex;flex-direction:column;gap:14px;overflow:auto;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button onClick="{{ goHome }}" style="font-family:'Archivo Black',sans-serif;font-size:11px;background:#FFFDF6;border:2px solid #26221B;border-radius:999px;padding:10px 15px;cursor:pointer;box-shadow:2px 2px 0 #26221B;" style-active="transform:translate(2px,2px);box-shadow:0 0 0 #26221B;">&#8592;</button>
+            <div style="font-family:'Archivo Black',sans-serif;font-size:20px;">TUNE IT</div>
+          </div>
+          <div style="border:2px solid #26221B;border-radius:14px;background:#FFFDF6;padding:14px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#8A7F68;">FALLBACK START (WHEN GPS IS OFF)</div>
+            <input value="{{ defStart }}" onChange="{{ onDefStart }}" style="border:2px solid #26221B;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;background:#FBF4E4;color:#26221B;">
+          </div>
+          <div style="border:2px solid #26221B;border-radius:14px;background:#FFFDF6;padding:14px;display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#8A7F68;">SURFACES</div>
+            <div style="display:flex;gap:8px;">
+              <button onClick="{{ setPaved }}" style="{{ pavedStyle }}">PAVED ONLY</button>
+              <button onClick="{{ setHard }}" style="{{ hardStyle }}">PAVED + HARDPACK</button>
+            </div>
+          </div>
+          <div style="border:2px solid #26221B;border-radius:14px;background:#FFFDF6;padding:14px;display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#8A7F68;">UNITS</div>
+            <div style="display:flex;gap:8px;">
+              <button onClick="{{ setMi }}" style="{{ miStyle }}">MILES</button>
+              <button onClick="{{ setKm }}" style="{{ kmStyle }}">KILOMETERS</button>
+            </div>
+          </div>
+          <div style="border:2px solid #26221B;border-radius:14px;background:#FFFDF6;padding:14px;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#8A7F68;">CRUISING SPEED</div>
+              <div style="font-family:'Archivo Black',sans-serif;font-size:13px;">{{ speedLabel }}</div>
+            </div>
+            <input type="range" min="8" max="35" step="1" value="{{ speedVal }}" onChange="{{ onSpeed }}" style="width:100%;accent-color:#F1740A;">
+            <div style="font-size:10px;color:#8A7F68;font-weight:600;">real-world average incl. lights &amp; stops — drives every ride-time guess</div>
+          </div>
+          <button onClick="{{ clearSaved }}" style="font-family:'Archivo Black',sans-serif;font-size:12px;letter-spacing:.5px;color:#B4472E;background:#FFFDF6;border:2px solid #B4472E;border-radius:14px;padding:13px;cursor:pointer;">CLEAR SAVED ROUTES</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showGenerating }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Generating" style="position:absolute;inset:0;background:#FBF4E4;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;">
+          <div style="width:70px;height:70px;border:6px dashed #26221B;border-radius:50%;animation:sl-spin 1.1s linear infinite;"></div>
+          <div style="font-family:'Archivo Black',sans-serif;font-size:16px;text-align:center;padding:0 30px;">{{ genMsg }}</div>
+          <div style="font-size:11px;color:#8A7F68;font-weight:600;letter-spacing:1px;">COOKING UP A FRESH ONE</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showToast }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom, 0px) + 108px);z-index:10;display:flex;justify-content:center;pointer-events:none;">
+          <div style="background:#26221B;color:#FBF4E4;border-radius:999px;padding:10px 18px;font-family:'Archivo Black',sans-serif;font-size:12px;letter-spacing:.5px;animation:sl-pop .2s ease-out;">{{ toastMsg }}</div>
+        </div>
+      </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:402,&quot;height&quot;:844},&quot;mapStart&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Big map&quot;,&quot;Big controls&quot;],&quot;default&quot;:&quot;Big map&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Home screen&quot;},&quot;routeLine&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Solid&quot;,&quot;Dashed&quot;],&quot;default&quot;:&quot;Solid&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Map&quot;},&quot;retroTint&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Map&quot;}}">
+class Component extends DCLogic {
+  state = {
+    screen: 'home', style: 'hood', chip: 'med', useGps: true,
+    route: null, generating: false, genIdx: 0, riding: false, rideStatus: '',
+    addStop: false, searchQ: '', stops: [], saved: [], toast: null, savedFlag: false, directions: false,
+    followCam: true, customMi: 10, deck: [], dx: 0, dy: 0, dragging: false, exit: null,
+    sheetPos: null, sheetDrag: false, gpsErr: null,
+    prefs: { units: 'mi', speed: 15, surface: 'paved', defStart: 'Oak Square, Brighton', v: 4 },
+  };
+  SNAP_HI = 0.80;
+  // short phones need a taller sheet to fit the controls without squeezing the hit targets
+  get SNAP_LO() { return (window.innerHeight || 800) < 720 ? 0.40 : 0.48; }
+  sheetPos = () => this.state.sheetPos ?? ((this.props.mapStart ?? 'Big map') === 'Big map' ? this.SNAP_HI : this.SNAP_LO);
+  onSheetDown = (e) => { this.sheetFrom = e.clientY; this.sheetBase = this.sheetPos(); this.sheetMoved = false; this.setState({ sheetDrag: true }); e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); };
+  onSheetMove = (e) => {
+    if (this.sheetFrom == null) return;
+    const dy = e.clientY - this.sheetFrom;
+    if (Math.abs(dy) > 4) this.sheetMoved = true;
+    const h = window.innerHeight || 800;
+    this.setState({ sheetPos: Math.max(this.SNAP_LO - 0.05, Math.min(this.SNAP_HI + 0.03, this.sheetBase + dy / h)) });
+  };
+  onSheetUp = () => {
+    if (this.sheetFrom == null) return;
+    this.sheetFrom = null;
+    const p = this.sheetPos();
+    const snap = this.sheetMoved ? (p > (this.SNAP_LO + this.SNAP_HI) / 2 ? this.SNAP_HI : this.SNAP_LO)
+      : (this.sheetBase > (this.SNAP_LO + this.SNAP_HI) / 2 ? this.SNAP_LO : this.SNAP_HI);
+    this.setState({ sheetPos: snap, sheetDrag: false });
+    clearTimeout(this.sheetTimer);
+    this.sheetTimer = setTimeout(() => { if (this.map) { this.map.invalidateSize({ animate: false }); this.reframe(); } }, 420);
+  };
+  locate = (manual) => {
+    if (!navigator.geolocation) { this.setState({ gpsErr: 'nogps' }); return; }
+    if (!window.isSecureContext) {
+      this.setState({ gpsErr: 'https' });
+      if (manual) this.toast('Phone GPS needs https:// (or localhost)');
+      return;
+    }
+    if (manual) this.toast('Finding you\u2026');
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const ll = [pos.coords.latitude, pos.coords.longitude];
+      this.START = { lat: ll[0], lng: ll[1] };
+      this.setState({ gpsStart: true, gpsErr: null, useGps: true });
+      if (this.map) {
+        if (this.startMarker) this.startMarker.setLatLng(ll);
+        if (this.state.screen === 'home') this.camMove(() => this.map.setView(ll, 15));
+      }
+      this.fetchWeather();
+      if (manual) this.toast('Starting right where you are');
+    }, (err) => {
+      this.setState({ gpsErr: err.code === 1 ? 'denied' : 'fail' });
+      if (manual) this.toast(err.code === 1 ? 'Location permission denied' : 'Couldn\u2019t get a GPS fix');
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+  };
+  mapEl = React.createRef();
+  START = { lat: 42.3489, lng: -71.1608 };
+  STYLES = [
+    { id: 'hood', name: 'Hood Hopper', badge: 'HOOD', range: [3, 9], dot: '#DFA320', surf: [44, 8, 48] },
+    { id: 'trail', name: 'Path & Trail', badge: 'TRAIL', range: [5, 13], dot: '#5C8C3A', surf: [34, 42, 24] },
+    { id: 'water', name: 'Salt & Fresh', badge: 'WATER', range: [7, 17], dot: '#2D6FBF', surf: [46, 28, 26] },
+  ];
+  MSGS = ['Sniffing out bike lanes…', 'Rolling the dice…', 'Dodging stroads…', 'Checking the tide…', 'Picking a pond…', 'Avoiding that one pothole…'];
+  TAGBADGE = { ocean: 'OCEAN', lake: 'LAKE', river: 'RIVER', trail: 'TRAIL', hood: 'HOOD' };
+  TAGDOT = { ocean: '#2D6FBF', lake: '#0E8F84', river: '#3E8FA8', trail: '#5C8C3A', hood: '#DFA320' };
+  // real destinations worth riding to — ocean, ponds, rail trails, squares
+  ANCHORS = [
+    { name: 'Castle Island', lat: 42.3376, lng: -71.0122, tag: 'ocean' },
+    { name: 'Pleasure Bay', lat: 42.3395, lng: -71.0165, tag: 'ocean' },
+    { name: 'Carson Beach', lat: 42.3316, lng: -71.0355, tag: 'ocean' },
+    { name: 'Seaport Harborwalk', lat: 42.3520, lng: -71.0430, tag: 'ocean' },
+    { name: 'Navy Yard, Charlestown', lat: 42.3735, lng: -71.0530, tag: 'ocean' },
+    { name: 'Constitution Beach', lat: 42.3830, lng: -71.0000, tag: 'ocean' },
+    { name: 'Winthrop Shore Drive', lat: 42.3760, lng: -70.9700, tag: 'ocean' },
+    { name: 'Deer Island', lat: 42.3496, lng: -70.9600, tag: 'ocean' },
+    { name: 'Revere Beach', lat: 42.4090, lng: -70.9900, tag: 'ocean' },
+    { name: 'Nahant Beach', lat: 42.4380, lng: -70.9520, tag: 'ocean' },
+    { name: 'Lynn Shore Drive', lat: 42.4620, lng: -70.9370, tag: 'ocean' },
+    { name: 'Wollaston Beach', lat: 42.2830, lng: -71.0110, tag: 'ocean' },
+    { name: 'Marina Bay, Squantum', lat: 42.2960, lng: -71.0250, tag: 'ocean' },
+    { name: 'Belle Isle Marsh', lat: 42.3880, lng: -70.9930, tag: 'ocean' },
+    { name: 'Jamaica Pond', lat: 42.3170, lng: -71.1200, tag: 'lake' },
+    { name: 'Chestnut Hill Reservoir', lat: 42.3355, lng: -71.1565, tag: 'lake' },
+    { name: 'Fresh Pond', lat: 42.3860, lng: -71.1470, tag: 'lake' },
+    { name: 'Spy Pond, Arlington', lat: 42.4090, lng: -71.1500, tag: 'lake' },
+    { name: 'Mystic Lakes', lat: 42.4380, lng: -71.1440, tag: 'lake' },
+    { name: 'Sandy Beach, Winchester', lat: 42.4415, lng: -71.1490, tag: 'lake' },
+    { name: 'Horn Pond, Woburn', lat: 42.4720, lng: -71.1520, tag: 'lake' },
+    { name: 'Lake Quannapowitt', lat: 42.5060, lng: -71.0740, tag: 'lake' },
+    { name: 'Crystal Lake, Newton', lat: 42.3260, lng: -71.1930, tag: 'lake' },
+    { name: 'Hammond Pond', lat: 42.3225, lng: -71.1810, tag: 'lake' },
+    { name: 'Houghton\u2019s Pond', lat: 42.2100, lng: -71.0900, tag: 'lake' },
+    { name: 'Turtle Pond, Stony Brook', lat: 42.2745, lng: -71.1440, tag: 'lake' },
+    { name: 'Esplanade Hatch Shell', lat: 42.3560, lng: -71.0740, tag: 'river' },
+    { name: 'North Point Park', lat: 42.3720, lng: -71.0745, tag: 'river' },
+    { name: 'Watertown Dam', lat: 42.3655, lng: -71.1830, tag: 'river' },
+    { name: 'Millennium Park', lat: 42.2790, lng: -71.1685, tag: 'river' },
+    { name: 'Neponset Greenway', lat: 42.2960, lng: -71.0430, tag: 'river' },
+    { name: 'Mystic River Reservation', lat: 42.4020, lng: -71.0900, tag: 'river' },
+    { name: 'Lakes District, Newton', lat: 42.3390, lng: -71.2400, tag: 'river' },
+    { name: 'Minuteman Bikeway', lat: 42.4155, lng: -71.1560, tag: 'trail' },
+    { name: 'Somerville Community Path', lat: 42.3970, lng: -71.1225, tag: 'trail' },
+    { name: 'Riverway, Emerald Necklace', lat: 42.3355, lng: -71.1105, tag: 'trail' },
+    { name: 'Southwest Corridor', lat: 42.3300, lng: -71.0900, tag: 'trail' },
+    { name: 'Arnold Arboretum', lat: 42.2980, lng: -71.1240, tag: 'trail' },
+    { name: 'Middlesex Fells', lat: 42.4400, lng: -71.1030, tag: 'trail' },
+    { name: 'Blue Hills Trailside', lat: 42.2145, lng: -71.0930, tag: 'trail' },
+    { name: 'Mass Central Rail Trail', lat: 42.3785, lng: -71.2290, tag: 'trail' },
+    { name: 'Neponset Trail, Mattapan', lat: 42.2680, lng: -71.0930, tag: 'trail' },
+    { name: 'Coolidge Corner', lat: 42.3425, lng: -71.1211, tag: 'hood' },
+    { name: 'Harvard Square', lat: 42.3736, lng: -71.1190, tag: 'hood' },
+    { name: 'Davis Square', lat: 42.3967, lng: -71.1226, tag: 'hood' },
+    { name: 'Watertown Square', lat: 42.3660, lng: -71.1830, tag: 'hood' },
+    { name: 'Newton Centre', lat: 42.3290, lng: -71.1930, tag: 'hood' },
+    { name: 'Cleveland Circle', lat: 42.3365, lng: -71.1490, tag: 'hood' },
+    { name: 'Nubian Square', lat: 42.3290, lng: -71.0830, tag: 'hood' },
+    { name: 'Central Square', lat: 42.3650, lng: -71.1030, tag: 'hood' },
+    { name: 'Kendall Square', lat: 42.3625, lng: -71.0860, tag: 'hood' },
+    { name: 'Assembly Row', lat: 42.3925, lng: -71.0800, tag: 'hood' },
+    { name: 'Moody Street, Waltham', lat: 42.3760, lng: -71.2360, tag: 'hood' },
+    { name: 'Roslindale Village', lat: 42.2870, lng: -71.1270, tag: 'hood' },
+    { name: 'Medford Square', lat: 42.4180, lng: -71.1060, tag: 'hood' },
+    { name: 'Maverick Square', lat: 42.3690, lng: -71.0390, tag: 'hood' },
+    { name: 'Brookline Village', lat: 42.3320, lng: -71.1180, tag: 'hood' },
+    { name: 'Broadway, Southie', lat: 42.3370, lng: -71.0470, tag: 'hood' },
+    { name: 'JP Centre', lat: 42.3110, lng: -71.1140, tag: 'hood' },
+    { name: 'Porter Square', lat: 42.3880, lng: -71.1190, tag: 'hood' },
+    { name: 'Belmont Center', lat: 42.3960, lng: -71.1780, tag: 'hood' },
+    { name: 'City Square, Charlestown', lat: 42.3780, lng: -71.0620, tag: 'hood' },
+    { name: 'Malden Center', lat: 42.4270, lng: -71.0740, tag: 'hood' },
+    { name: 'Dedham Square', lat: 42.2430, lng: -71.1660, tag: 'hood' },
+    { name: 'Lexington Center', lat: 42.4470, lng: -71.2260, tag: 'hood' },
+    { name: 'Quincy Center', lat: 42.2510, lng: -71.0020, tag: 'hood' },
+  ];
+  BIZ = [
+    { name: 'Steady Hand Coffee', cat: 'coffee', lat: 42.3510, lng: -71.1502 },
+    { name: 'Brighton Bagel Co.', cat: 'bagels', lat: 42.3492, lng: -71.1585 },
+    { name: 'Oak Square Donuts', cat: 'donuts · coffee', lat: 42.3529, lng: -71.1665 },
+    { name: 'The Scoop Stop', cat: 'ice cream', lat: 42.3440, lng: -71.1580 },
+    { name: 'Corner Market', cat: 'snacks · drinks', lat: 42.3475, lng: -71.1630 },
+    { name: 'River Roast Cafe', cat: 'coffee · pastry', lat: 42.3605, lng: -71.1540 },
+    { name: 'Newton Nosh', cat: 'sandwiches', lat: 42.3520, lng: -71.1780 },
+  ];
+  BAKED = [[42.3489,-71.1608],[42.3496,-71.1575],[42.3502,-71.1541],[42.3512,-71.1505],[42.3527,-71.1471],[42.3540,-71.1440],[42.3558,-71.1452],[42.3572,-71.1479],[42.3585,-71.1512],[42.3596,-71.1548],[42.3588,-71.1585],[42.3570,-71.1612],[42.3548,-71.1633],[42.3524,-71.1645],[42.3503,-71.1634],[42.3489,-71.1608]];
+
+  BAKED_B = [[42.3489,-71.1608],[42.3466,-71.1642],[42.3441,-71.1668],[42.3418,-71.1702],[42.3402,-71.1749],[42.3411,-71.1796],[42.3437,-71.1822],[42.3468,-71.1815],[42.3494,-71.1783],[42.3512,-71.1740],[42.3519,-71.1692],[42.3508,-71.1646],[42.3489,-71.1608]];
+  BAKED_C = [[42.3489,-71.1608],[42.3515,-71.1601],[42.3544,-71.1592],[42.3573,-71.1600],[42.3599,-71.1622],[42.3616,-71.1660],[42.3607,-71.1704],[42.3580,-71.1727],[42.3549,-71.1731],[42.3521,-71.1714],[42.3502,-71.1681],[42.3492,-71.1644],[42.3489,-71.1608]];
+
+  componentDidMount() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('scootloop.saved') || '[]');
+      const prefs = JSON.parse(localStorage.getItem('scootloop.prefs') || 'null');
+      const merged = prefs ? { ...this.state.prefs, ...prefs } : this.state.prefs;
+      if (!prefs || prefs.v !== 4) { merged.speed = 15; merged.v = 4; delete merged.rangeMi; }
+      this.setState({ saved, prefs: merged });
+    } catch (e) {}
+    this.tries = 0;
+    this.initMap();
+    this.fetchWeather();
+    this.locate();
+  }
+  componentWillUnmount() { clearInterval(this.genTimer); clearInterval(this.rideTimer); clearTimeout(this.toastTimer); clearTimeout(this.ivTimer); clearTimeout(this.roTimer); if (this.ro) this.ro.disconnect(); if (this.watchId != null) navigator.geolocation.clearWatch(this.watchId); }
+
+  initMap = () => {
+    if (!window.L || !this.mapEl.current) { if (this.tries++ < 100) setTimeout(this.initMap, 100); return; }
+    // pin the exact Leaflet copy that builds the map — a second copy on window.L breaks every layer
+    const L = this.L = window.L;
+    this.map = L.map(this.mapEl.current, { zoomControl: false, attributionControl: false, preferCanvas: false, tap: false });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png', { subdomains: 'abcd', maxZoom: 19 }).addTo(this.map);
+    this.map.setView([this.START.lat, this.START.lng], 14);
+    // explicit SVG renderer: the shared default one can lose its bounds across layout swaps
+    this.rend = L.svg({ padding: 0.4 }).addTo(this.map);
+    this.routeLayer = L.layerGroup().addTo(this.map);
+    this.stopLayer = L.layerGroup().addTo(this.map);
+    this.startMarker = L.marker([this.START.lat, this.START.lng], { icon: L.divIcon({ className: '', html: '<div style="width:20px;height:20px;border-radius:50%;background:#0E8F84;border:3px solid #26221B;box-shadow:0 2px 5px rgba(0,0,0,.3);"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(this.map);
+    this.applyTint();
+    // the map container animates between layouts — keep Leaflet's tile grid in sync
+    const el = this.mapEl.current;
+    if (window.ResizeObserver) {
+      this.ro = new ResizeObserver(() => {
+        clearTimeout(this.roTimer);
+        this.roTimer = setTimeout(() => { if (this.map) { this.map.invalidateSize({ animate: false }); this.reframe(); } }, 60);
+      });
+      this.ro.observe(el);
+    }
+    el.addEventListener('transitionend', () => { if (this.map) { this.map.invalidateSize({ animate: false }); this.reframe(); } });
+    // any hand-driven pan/zoom drops the camera out of lock
+    const release = () => { if (!this.programmatic && this.state.followCam) this.setState({ followCam: false }); };
+    this.map.on('dragstart', release);
+    this.map.on('zoomstart', release);
+    this.map.on('wheel', release);
+  };
+  applyTint = () => {
+    if (!this.map) return;
+    const p = this.map.getPane('tilePane');
+    p.style.filter = (this.props.retroTint ?? true) ? 'saturate(0.6) sepia(0.22) brightness(1.04) contrast(0.96)' : '';
+  };
+  componentDidUpdate(pp, ps) {
+    if (this.map && pp) {
+      if (pp.retroTint !== this.props.retroTint) this.applyTint();
+      if (pp.routeLine !== this.props.routeLine && this.state.route) this.drawRoute();
+      if (pp.mapStart !== this.props.mapStart) this.setState({ followCam: true, sheetPos: null });
+    }
+    if (ps && ps.deck !== this.state.deck) this.pruneMinis();
+    const screenChanged = ps && ps.screen !== this.state.screen;
+    const layoutChanged = pp && pp.mapStart !== this.props.mapStart;
+    if (screenChanged || layoutChanged) {
+      clearTimeout(this.ivTimer);
+      this.ivTimer = setTimeout(() => { if (this.map) { this.map.invalidateSize(); this.reframe(); } }, 500);
+    }
+  }
+  // programmatic camera moves shouldn't count as the user taking manual control
+  camMove = (fn) => { this.programmatic = true; fn(); setTimeout(() => { this.programmatic = false; }, 350); };
+  reframe = (force) => {
+    if (!this.map) return;
+    if (!force && !this.state.followCam) return;
+    try {
+    const { screen, route } = this.state;
+    if ((screen === 'result') && route && this.poly) {
+      this.camMove(() => this.map.fitBounds(this.poly.getBounds(), { paddingTopLeft: [40, 230], paddingBottomRight: [40, 160] }));
+    } else if (screen === 'home') {
+      this.camMove(() => this.map.setView([this.START.lat, this.START.lng], this.state.gpsStart ? 15 : 14));
+    }
+    } catch (e) {}
+  };
+
+  offset(km, brg) {
+    const R = 6371, d = km / R, t = brg * Math.PI / 180;
+    const la1 = this.START.lat * Math.PI / 180, lo1 = this.START.lng * Math.PI / 180;
+    const la2 = Math.asin(Math.sin(la1) * Math.cos(d) + Math.cos(la1) * Math.sin(d) * Math.cos(t));
+    const lo2 = lo1 + Math.atan2(Math.sin(t) * Math.sin(d) * Math.cos(la1), Math.cos(d) - Math.sin(la1) * Math.sin(la2));
+    return { lat: la2 * 180 / Math.PI, lng: lo2 * 180 / Math.PI };
+  }
+  hav(a, b) {
+    const R = 3958.8, dLa = (b[0] - a[0]) * Math.PI / 180, dLo = (b[1] - a[1]) * Math.PI / 180;
+    const x = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * Math.PI / 180) * Math.cos(b[0] * Math.PI / 180) * Math.sin(dLo / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+  lineDist(cs) { let d = 0; for (let i = 1; i < cs.length; i++) d += this.hav(cs[i - 1], cs[i]); return d; }
+
+  bearingOf(a, b) {
+    const la1 = a[0] * Math.PI / 180, la2 = b[0] * Math.PI / 180, dLo = (b[1] - a[1]) * Math.PI / 180;
+    const y = Math.sin(dLo) * Math.cos(la2);
+    const x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dLo);
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+  turnsFromGeom(cs) {
+    let turns = 0, prev = null;
+    const step = Math.max(1, Math.floor(cs.length / 120));
+    for (let i = step; i < cs.length; i += step) {
+      const b = this.bearingOf(cs[i - step], cs[i]);
+      if (prev != null) { let d = Math.abs(b - prev); if (d > 180) d = 360 - d; if (d > 45) turns++; }
+      prev = b;
+    }
+    return turns;
+  }
+  TURN_TYPES = ['turn', 'fork', 'end of road', 'roundabout', 'rotary', 'merge', 'continue', 'new name'];
+  DIRW = { left: 'Turn left', right: 'Turn right', 'slight left': 'Bear left', 'slight right': 'Bear right', 'sharp left': 'Hard left', 'sharp right': 'Hard right', uturn: 'Bang a U-ey' };
+  compass = (b) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(((((b || 0) % 360) + 360) % 360) / 45) % 8];
+  stepText(s) {
+    const m = s.maneuver || {}, nm = s.name || '';
+    if (m.type === 'depart') return 'Head ' + this.compass(m.bearing_after) + (nm ? ' on ' + nm : '');
+    if (m.type === 'arrive') return 'Back where you started';
+    if (m.type === 'roundabout' || m.type === 'rotary') return 'Take the rotary' + (nm ? ' toward ' + nm : '');
+    const w = this.DIRW[m.modifier];
+    if (!w) return nm ? 'Stay on ' + nm : 'Keep going straight';
+    return w + (nm ? ' onto ' + nm : '');
+  }
+  fetchRoute(wps) {
+    const str = wps.map(p => p.lng + ',' + p.lat).join(';');
+    return fetch('https://routing.openstreetmap.de/routed-bike/route/v1/driving/' + str + '?overview=full&geometries=geojson&steps=true&continue_straight=true')
+      .then(r => r.json())
+      .then(j => {
+        const rt = j.routes[0];
+        const coords = rt.geometry.coordinates.map(c => [c[1], c[0]]);
+        let turns = 0, run = 0, maxRun = 0;
+        const steps = [];
+        (rt.legs || []).forEach(l => (l.steps || []).forEach(s => {
+          const m = s.maneuver || {}, mod = m.modifier || '';
+          const isTurn = this.TURN_TYPES.indexOf(m.type) >= 0 && !!mod && mod !== 'straight';
+          if (isTurn) { turns++; if (run > maxRun) maxRun = run; run = 0; }
+          run += (s.distance || 0);
+          const text = this.stepText(s), dmi = (s.distance || 0) / 1609.34;
+          const last = steps[steps.length - 1];
+          if (last && last.text === text) last.distMi += dmi;
+          else steps.push({ text, distMi: dmi, turn: isTurn });
+        }));
+        if (run > maxRun) maxRun = run;
+        return { coords, distMi: rt.distance / 1609.34, turns: turns || this.turnsFromGeom(coords), maxRunMi: maxRun / 1609.34, steps };
+      })
+      .catch(() => {
+        const set = [this.BAKED, this.BAKED_B, this.BAKED_C];
+        this.bakedIdx = ((this.bakedIdx == null ? -1 : this.bakedIdx) + 1) % set.length;
+        const c = set[this.bakedIdx];
+        return { coords: c, distMi: this.lineDist(c), turns: this.turnsFromGeom(c), maxRunMi: null, steps: [] };
+      });
+  }
+  // real DEM sampling for climb, real current conditions for the ride
+  fetchElevation(coords) {
+    const n = 24, pts = [];
+    for (let i = 0; i < n; i++) pts.push(coords[Math.floor(i * (coords.length - 1) / (n - 1))]);
+    const la = pts.map(p => p[0].toFixed(4)).join(','), lo = pts.map(p => p[1].toFixed(4)).join(',');
+    return fetch('https://api.open-meteo.com/v1/elevation?latitude=' + la + '&longitude=' + lo)
+      .then(r => r.json())
+      .then(j => {
+        const e = j.elevation || [];
+        let gain = 0;
+        for (let i = 1; i < e.length; i++) { const d = e[i] - e[i - 1]; if (d > 0) gain += d; }
+        return { climbFt: Math.round(gain * 3.28084), peakFt: e.length ? Math.round(Math.max.apply(null, e) * 3.28084) : null };
+      })
+      .catch(() => ({ climbFt: null, peakFt: null }));
+  }
+  WX = { 0: 'CLEAR', 1: 'MOSTLY CLEAR', 2: 'PARTLY CLOUDY', 3: 'OVERCAST', 45: 'FOG', 48: 'FOG', 51: 'DRIZZLE', 53: 'DRIZZLE', 55: 'DRIZZLE', 61: 'RAIN', 63: 'RAIN', 65: 'HEAVY RAIN', 71: 'SNOW', 73: 'SNOW', 75: 'HEAVY SNOW', 80: 'SHOWERS', 81: 'SHOWERS', 82: 'DOWNPOUR', 95: 'THUNDER', 96: 'THUNDER', 99: 'THUNDER' };
+  fetchWeather = () => {
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + this.START.lat.toFixed(3) + '&longitude=' + this.START.lng.toFixed(3) + '&current=temperature_2m,wind_speed_10m,wind_direction_10m,weather_code&daily=sunset&forecast_days=1&timezone=auto&temperature_unit=fahrenheit&wind_speed_unit=mph')
+      .then(r => r.json())
+      .then(j => {
+        const c = j.current || {};
+        let sunset = null;
+        try {
+          const d = new Date(j.daily.sunset[0]);
+          let h = d.getHours();
+          const mm = String(d.getMinutes()).padStart(2, '0'), ap = h >= 12 ? 'p' : 'a';
+          h = h % 12 || 12;
+          sunset = h + ':' + mm + ap;
+        } catch (e) {}
+        this.setState({ weather: { temp: Math.round(c.temperature_2m), wind: Math.round(c.wind_speed_10m), dir: this.compass(c.wind_direction_10m), label: this.WX[c.weather_code] || 'OUT THERE', sunset } });
+      })
+      .catch(() => {});
+  };
+
+  NOUNS = ['Shuffle', 'Wiggle', 'Ramble', 'Cruise', 'Scoot', 'Grinder', 'Meander', 'Rip', 'Roll', 'Circuit', 'Crawl', 'Wander'];
+  makeName(anchor, distMi, tag) {
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    const place = anchor ? anchor.name.split(',')[0] : 'Brighton';
+    const noun = distMi > 15 ? pick(['Grinder', 'Long Haul', 'Slog', 'Marathon']) : pick(this.NOUNS);
+    const patterns = [
+      () => place + ' ' + noun,
+      () => 'Wicked ' + noun + ' to ' + place,
+      () => noun + ' Out to ' + place,
+      () => 'Bang a Uey at ' + place,
+      () => 'Dunks Run via ' + place,
+      () => 'Two Wheels to ' + place,
+      () => place + ' and Back',
+      () => 'Long Way to ' + place,
+      () => 'Ol\u2019 ' + place + ' ' + noun,
+    ];
+    if (tag === 'ocean') patterns.push(() => 'Saltwater ' + noun, () => place + ' Sea Breeze', () => 'Smell the Ocean at ' + place);
+    if (tag === 'lake') patterns.push(() => 'Pond Hop to ' + place, () => place + ' Water Loop');
+    if (tag === 'trail') patterns.push(() => place + ' Path ' + noun, () => 'Rail Trail ' + noun);
+    const hellish = [() => 'Hell of a ' + noun + ' to ' + place, () => place + ' Hell Loop'];
+    for (let i = 0; i < 8; i++) {
+      const name = Math.random() < 0.12 ? pick(hellish)() : pick(patterns)();
+      if (name !== this.lastName) { this.lastName = name; return name; }
+    }
+    return place + ' ' + noun;
+  }
+
+  targetMi(st) {
+    if (this.state.chip === 'custom') return Math.max(1, Math.min(40, +this.state.customMi || 10));
+    const t = { short: 0.15, med: 0.5, long: 0.92 }[this.state.chip];
+    return (st.range[0] + (st.range[1] - st.range[0]) * t) * (0.94 + Math.random() * 0.14);
+  }
+  anchorPool = (styleId) => {
+    const A = this.ANCHORS;
+    if (styleId === 'water') return A.filter(a => a.tag === 'ocean' || a.tag === 'lake' || (a.tag === 'river' && Math.random() < 0.2));
+    // paths are shared with walkers — mix real trail destinations with street-side squares
+    if (styleId === 'trail') return A.filter(a => a.tag === 'trail' || (a.tag === 'river' && Math.random() < 0.5) || (a.tag === 'hood' && Math.random() < 0.55));
+    return A.filter(a => a.tag === 'hood' || (a.tag === 'lake' && Math.random() < 0.3));
+  };
+  // pick real destinations whose loop length lands near the target, ordered around the compass
+  pickCombo = (target, styleId, avoid) => {
+    const pool = this.anchorPool(styleId);
+    if (!pool.length) return null;
+    const S = [this.START.lat, this.START.lng], cand = [];
+    for (let i = 0; i < 500; i++) {
+      const rn = Math.random();
+      const n = target < 9 ? (rn < 0.45 ? 1 : 2) : (rn < 0.45 ? 2 : 3);
+      const pick = [];
+      for (let k = 0; k < n; k++) { const a = pool[Math.floor(Math.random() * pool.length)]; if (pick.indexOf(a) < 0) pick.push(a); }
+      if (!pick.length) continue;
+      if (avoid && pick.some(a => a.name === avoid)) continue;
+      pick.sort((a, b) => this.bearingOf(S, [a.lat, a.lng]) - this.bearingOf(S, [b.lat, b.lng]));
+      let est = 0, cur = S;
+      pick.forEach(a => { est += this.hav(cur, [a.lat, a.lng]); cur = [a.lat, a.lng]; });
+      est = (est + this.hav(cur, S)) * 1.27;
+      cand.push({ pick, est, err: Math.abs(est - target) / target });
+    }
+    if (!cand.length) return null;
+    cand.sort((a, b) => a.err - b.err);
+    const top = cand.slice(0, 8);
+    return top[Math.floor(Math.random() * top.length)];
+  };
+  buildRoute = (styleId, opts = {}) => {
+    const st = this.STYLES.find(s => s.id === styleId);
+    const target = this.targetMi(st);
+    const attempt = (t, tries) => {
+      const combo = this.pickCombo(t, styleId, opts.reroll ? this.lastAnchor : null);
+      const via = combo ? combo.pick.map(a => ({ lat: a.lat, lng: a.lng })) : [this.offset(t * 1.609 / 3.2, Math.random() * 360)];
+      return this.fetchRoute([this.START, ...via, this.START]).then(r => {
+        const ratio = r.distMi / target;
+        // routing reality rarely matches the crow-flight guess — retune once or twice
+        if (tries < 2 && (ratio < 0.78 || ratio > 1.3)) return attempt(t / Math.max(0.45, Math.min(2.4, ratio)), tries + 1);
+        return { r, combo };
+      });
+    };
+    return attempt(target, 0)
+      .then(({ r, combo }) => this.fetchElevation(r.coords).then(el => ({ r, combo, el })))
+      .then(({ r, combo, el }) => {
+        const anchors = combo ? combo.pick : [];
+        const S = [this.START.lat, this.START.lng];
+        let outMi = 0;
+        for (let i = 0; i < r.coords.length; i += 3) { const d = this.hav(S, r.coords[i]); if (d > outMi) outMi = d; }
+        let far = null;
+        anchors.forEach(a => { if (!far || this.hav(S, [a.lat, a.lng]) > this.hav(S, [far.lat, far.lng])) far = a; });
+        if (far) this.lastAnchor = far.name;
+        const tag = far ? far.tag : (st.id === 'water' ? 'ocean' : st.id);
+        const j = () => Math.random() * 8 - 4;
+        const [a, b, c] = st.surf.map(v => Math.max(4, v + j()));
+        const tot = a + b + c;
+        return {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          name: this.makeName(far, r.distMi, tag),
+          styleId: st.id, badge: this.TAGBADGE[tag] || st.badge, tag,
+          coords: r.coords, distMi: r.distMi, turns: r.turns, maxRunMi: r.maxRunMi, steps: r.steps, outMi,
+          climbFt: el.climbFt, peakFt: el.peakFt,
+          anchors: anchors.map(x => ({ name: x.name, lat: x.lat, lng: x.lng })),
+          surf: [Math.round(a / tot * 100), Math.round(b / tot * 100), Math.round(c / tot * 100)],
+          via: anchors.map(x => ({ lat: x.lat, lng: x.lng })),
+        };
+      });
+  };
+  // hand the loop off to a real navigation app: sample the shape so it follows our path
+  mapWaypoints = () => {
+    const r = this.state.route;
+    if (!r) return [];
+    const cs = r.coords, n = 6, out = [];
+    for (let i = 1; i <= n; i++) out.push(cs[Math.round(i * (cs.length - 1) / (n + 1))]);
+    return out;
+  };
+  openGoogle = () => {
+    const s = this.START.lat.toFixed(5) + ',' + this.START.lng.toFixed(5);
+    const w = this.mapWaypoints().map(p => p[0].toFixed(5) + ',' + p[1].toFixed(5)).join('|');
+    window.open('https://www.google.com/maps/dir/?api=1&travelmode=bicycling&origin=' + s + '&destination=' + s + '&waypoints=' + encodeURIComponent(w), '_blank');
+    this.toast('Opening in Google Maps');
+  };
+  openApple = () => {
+    const s = this.START.lat.toFixed(5) + ',' + this.START.lng.toFixed(5);
+    const chain = this.mapWaypoints().map(p => p[0].toFixed(5) + ',' + p[1].toFixed(5)).concat([s]).join('+to:');
+    window.open('https://maps.apple.com/?saddr=' + s + '&daddr=' + chain + '&dirflg=b', '_blank');
+    this.toast('Opening in Apple Maps');
+  };
+  startGenerating = () => {
+    this.setState({ generating: true, genIdx: 0, stops: [], savedFlag: false, addStop: false, riding: false, followCam: true });
+    clearInterval(this.rideTimer);
+    clearInterval(this.genTimer);
+    this.genTimer = setInterval(() => this.setState(s => ({ genIdx: s.genIdx + 1 })), 900);
+    return Date.now();
+  };
+  generate = (opts = {}) => {
+    if (this.state.generating) return;
+    const styleId = opts.style || this.state.style;
+    if (this.deckMode() && !opts.single) return this.generateDeck(opts);
+    const t0 = this.startGenerating();
+    this.buildRoute(styleId, opts).then(route => {
+      setTimeout(() => {
+        clearInterval(this.genTimer);
+        this.setState({ route, screen: 'result', generating: false, deck: [] }, () => { this.drawRoute(); this.drawStops(); this.reframe(); });
+      }, Math.max(0, 1600 - (Date.now() - t0)));
+    });
+  };
+  deckMode = () => (this.props.resultMode ?? 'Swipe deck') === 'Swipe deck';
+  generateDeck = (opts = {}) => {
+    const styleId = opts.style || this.state.style;
+    const t0 = this.startGenerating();
+    Promise.all([0, 1, 2].map(i => this.buildRoute(styleId, { reroll: i > 0 }))).then(rs => {
+      setTimeout(() => {
+        clearInterval(this.genTimer);
+        this.setState({ deck: rs, screen: 'deck', generating: false, dx: 0, dy: 0, exit: null });
+      }, Math.max(0, 1600 - (Date.now() - t0)));
+    });
+  };
+  topUpDeck = () => {
+    if (this.topping) return;
+    this.topping = true;
+    this.buildRoute(this.state.style, { reroll: true })
+      .then(r => this.setState(s => ({ deck: [...s.deck, r] })))
+      .finally(() => { this.topping = false; });
+  };
+
+  // ── swipe deck gestures ──────────────────────────────────
+  onCardDown = (e) => {
+    if (this.state.exit) return;
+    this.dragFrom = { x: e.clientX, y: e.clientY };
+    this.setState({ dragging: true, dx: 0, dy: 0 });
+    e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  onCardMove = (e) => {
+    if (!this.dragFrom) return;
+    this.setState({ dx: e.clientX - this.dragFrom.x, dy: e.clientY - this.dragFrom.y });
+  };
+  onCardUp = () => {
+    if (!this.dragFrom) return;
+    const { dx, dy } = this.state;
+    this.dragFrom = null;
+    this.setState({ dragging: false });
+    if (dy < -110 && Math.abs(dy) > Math.abs(dx)) this.commitSwipe('up');
+    else if (dx > 95) this.commitSwipe('right');
+    else if (dx < -95) this.commitSwipe('left');
+    else this.setState({ dx: 0, dy: 0 });
+  };
+  commitSwipe = (dir) => {
+    const card = this.state.deck[0];
+    if (!card) return;
+    if (dir === 'up') {
+      this.setState({ exit: 'up', dx: 0, dy: -600 });
+      setTimeout(() => this.setState({ route: card, screen: 'result', savedFlag: !!this.state.saved.find(s => s.id === card.id), stops: [], exit: null, dx: 0, dy: 0, followCam: true, deck: this.state.deck.slice(1) },
+        () => { this.drawRoute(); this.drawStops(); setTimeout(() => { this.map && this.map.invalidateSize(); this.reframe(true); }, 520); }), 220);
+      return;
+    }
+    if (dir === 'right') {
+      const item = { ...card, date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) };
+      const saved = [item, ...this.state.saved];
+      localStorage.setItem('scootloop.saved', JSON.stringify(saved));
+      this.setState({ saved });
+      this.toast('Stashed \u201C' + card.name + '\u201D');
+    } else {
+      this.toast('Noted \u2014 dodging that one');
+    }
+    this.setState({ exit: dir, dx: dir === 'right' ? 460 : -460, dy: 40 });
+    setTimeout(() => {
+      this.setState(s => ({ deck: s.deck.slice(1), exit: null, dx: 0, dy: 0 }), () => {
+        if (this.state.deck.length < 3) this.topUpDeck();
+      });
+    }, 220);
+  };
+  miniRefs = {}; miniMaps = {}; miniEls = {};
+  // real basemap in the card preview: streets, labels, water — non-interactive so the card still swipes
+  previewFor = (r) => {
+    const id = r.id;
+    if (!this.miniEls[id]) {
+      if (!this.miniRefs[id]) this.miniRefs[id] = (el) => {
+        if (!el || this.miniMaps[id]) return;
+        const L = window.L;
+        if (!L) { setTimeout(() => this.miniRefs[id] && this.miniRefs[id](el), 200); return; }
+        try {
+          const m = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false, inertia: false, zoomAnimation: false, fadeAnimation: false });
+          L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png', { subdomains: 'abcd', maxZoom: 19 }).addTo(m);
+          if (this.props.retroTint ?? true) m.getPane('tilePane').style.filter = 'saturate(0.62) sepia(0.2) brightness(1.04) contrast(0.96)';
+          const cs = this.simplify(r.coords, 0.00003);
+          L.polyline(cs, { color: '#26221B', weight: 7.5, opacity: 0.85 }).addTo(m);
+          L.polyline(cs, { color: '#0E8F84', weight: 3.8 }).addTo(m);
+          const cut = Math.max(1, Math.floor(cs.length * 0.86));
+          L.polyline(cs.slice(cut), { color: '#F1740A', weight: 3.8 }).addTo(m);
+          L.marker(cs[0], { icon: L.divIcon({ className: '', html: '<div style="width:13px;height:13px;border-radius:50%;background:#0E8F84;border:3px solid #FFFDF6;box-shadow:0 0 0 2px #26221B;"></div>', iconSize: [13, 13], iconAnchor: [6.5, 6.5] }) }).addTo(m);
+          const fit = () => { m.invalidateSize({ animate: false }); m.fitBounds(L.latLngBounds(cs), { padding: [16, 16], animate: false }); };
+          fit();
+          setTimeout(fit, 80);
+          setTimeout(fit, 400);
+          this.miniMaps[id] = m;
+        } catch (e) {}
+      };
+      this.miniEls[id] = React.createElement('div', { ref: this.miniRefs[id], style: { position: 'absolute', inset: 0, pointerEvents: 'none' } });
+    }
+    return this.miniEls[id];
+  };
+  pruneMinis = () => {
+    const live = {};
+    this.state.deck.forEach(r => { live[r.id] = 1; });
+    Object.keys(this.miniMaps).forEach(id => {
+      if (live[id]) return;
+      try { this.miniMaps[id].remove(); } catch (e) {}
+      delete this.miniMaps[id]; delete this.miniRefs[id]; delete this.miniEls[id];
+    });
+  };
+  sketchCache = {};
+  sketchFor = (r, w, h) => {
+    const k = r.id + ':' + w + 'x' + h;
+    if (!this.sketchCache[k]) this.sketchCache[k] = this.sketch(r.coords, w, h);
+    return this.sketchCache[k];
+  };
+  // Douglas-Peucker: drop the GPS jitter so the card reads as one clean line
+  simplify = (pts, tol) => {
+    if (pts.length < 5) return pts;
+    const segd = (p, a, b) => {
+      let x = a[0], y = a[1];
+      const dx = b[0] - x, dy = b[1] - y;
+      if (dx || dy) { const t = ((p[0] - x) * dx + (p[1] - y) * dy) / (dx * dx + dy * dy); if (t > 1) { x = b[0]; y = b[1]; } else if (t > 0) { x += dx * t; y += dy * t; } }
+      return (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y);
+    };
+    const t2 = tol * tol, keep = new Array(pts.length).fill(false), stack = [[0, pts.length - 1]];
+    keep[0] = keep[pts.length - 1] = true;
+    while (stack.length) {
+      const seg = stack.pop(), i = seg[0], j = seg[1];
+      let max = 0, idx = -1;
+      for (let k = i + 1; k < j; k++) { const d = segd(pts[k], pts[i], pts[j]); if (d > max) { max = d; idx = k; } }
+      if (idx > 0 && max > t2) { keep[idx] = true; stack.push([i, idx], [idx, j]); }
+    }
+    return pts.filter((p, i) => keep[i]);
+  };
+  // one clean line, fit to the card — no tiles, no clutter
+  sketch = (coords, w, h) => {
+    const pts = this.simplify(coords, 0.00009);
+    const lats = pts.map(c => c[0]), lngs = pts.map(c => c[1]);
+    const la0 = Math.min(...lats), la1 = Math.max(...lats), lo0 = Math.min(...lngs), lo1 = Math.max(...lngs);
+    const kx = Math.cos((la0 + la1) / 2 * Math.PI / 180);
+    const bw = Math.max(1e-7, (lo1 - lo0) * kx), bh = Math.max(1e-7, la1 - la0);
+    const pad = 24;
+    const s = Math.min((w - pad * 2) / bw, (h - pad * 2) / bh);
+    const ox = (w - bw * s) / 2, oy = (h - bh * s) / 2;
+    const P = (c) => [ox + (c[1] - lo0) * kx * s, oy + (la1 - c[0]) * s];
+    const d = pts.map((c, i) => { const p = P(c); return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    const a0 = P(pts[0]);
+    const mi = Math.floor(pts.length * 0.5);
+    const m1 = P(pts[mi]), m0 = P(pts[Math.max(0, mi - 2)]);
+    const ang = Math.atan2(m1[1] - m0[1], m1[0] - m0[0]) * 180 / Math.PI;
+    // one teal line the whole way, orange for the last stretch home — reads clean at card size
+    const cut = Math.max(1, Math.floor(pts.length * 0.86));
+    const dTail = pts.slice(cut).map((c, i) => { const p = P(c); return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    return React.createElement('svg', { viewBox: '0 0 ' + w + ' ' + h, preserveAspectRatio: 'xMidYMid meet', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' } },
+      React.createElement('path', { d, fill: 'none', stroke: '#E2D4B0', strokeWidth: 9, strokeLinejoin: 'round', strokeLinecap: 'round' }),
+      React.createElement('path', { d, fill: 'none', stroke: '#0E8F84', strokeWidth: 3.4, strokeLinejoin: 'round', strokeLinecap: 'round' }),
+      React.createElement('path', { d: dTail, fill: 'none', stroke: '#F1740A', strokeWidth: 3.4, strokeLinejoin: 'round', strokeLinecap: 'round' }),
+      React.createElement('g', { transform: 'translate(' + m1[0].toFixed(1) + ',' + m1[1].toFixed(1) + ') rotate(' + ang.toFixed(1) + ')' },
+        React.createElement('path', { d: 'M-3.5 -5 L5.5 0 L-3.5 5 Z', fill: '#26221B' })),
+      React.createElement('circle', { cx: a0[0], cy: a0[1], r: 5.5, fill: '#FFFDF6', stroke: '#26221B', strokeWidth: 2.5 }),
+      React.createElement('circle', { cx: a0[0], cy: a0[1], r: 2.2, fill: '#0E8F84' }),
+    );
+  };
+
+
+  mix = (a, b, t) => {
+    const p = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+    const A = p(a), B = p(b);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  };
+  drawRoute = (retry) => {
+    if (!this.map || !this.state.route) return;
+    try {
+    const L = this.L || window.L;
+    this.map.invalidateSize({ animate: false });
+    this.routeLayer.clearLayers();
+    const cs = this.state.route.coords;
+    const dashed = this.props.routeLine === 'Dashed';
+    L.polyline(cs, { color: '#26221B', weight: 9, opacity: 0.85, renderer: this.rend }).addTo(this.routeLayer);
+    // gradient: pale start → deep finish, so direction of travel reads at a glance
+    // hard-stepped bands from teal (start) to orange (finish) — complementary, no mush
+    const BANDS = 6;
+    const bandOf = (t) => Math.min(BANDS - 1, Math.floor(t * BANDS));
+    const bandColor = (b) => this.mix('#0E8F84', '#F1740A', b / (BANDS - 1));
+    let cursor = 0;
+    for (let b = 0; b < BANDS; b++) {
+      const end = b === BANDS - 1 ? cs.length - 1 : Math.max(cursor + 1, Math.round((b + 1) / BANDS * (cs.length - 1)));
+      const seg = cs.slice(cursor, end + 1);
+      if (seg.length > 1) L.polyline(seg, { color: bandColor(b), weight: 5.5, dashArray: dashed ? '2 8' : null, lineCap: 'butt', lineJoin: 'round', renderer: this.rend }).addTo(this.routeLayer);
+      cursor = end;
+    }
+    this.poly = L.polyline(cs, { opacity: 0, weight: 1, renderer: this.rend }).addTo(this.routeLayer);
+    const fin = cs[cs.length - 1];
+    L.marker(fin, { icon: L.divIcon({ className: '', html: '<div style="width:14px;height:14px;border-radius:3px;background:#F1740A;border:2.5px solid #26221B;box-shadow:0 2px 4px rgba(0,0,0,.35);"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }) }).addTo(this.routeLayer);
+    if (this.state.screen === 'result') setTimeout(() => this.reframe(), 80);
+    } catch (e) {
+      // Leaflet can be mid-resize on a phone — never let it take the UI down
+      if ((retry || 0) < 4) setTimeout(() => this.drawRoute((retry || 0) + 1), 160);
+    }
+  };
+  drawStops = () => {
+    if (!this.map) return;
+    try {
+    const L = this.L || window.L;
+    this.stopLayer.clearLayers();
+    this.state.stops.forEach((s, i) => {
+      L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: '<div style="width:24px;height:24px;border-radius:8px;background:#0E8F84;border:2.5px solid #26221B;color:#FBF4E4;font:900 12px Archivo,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 rgba(38,34,27,.6);">' + (i + 1) + '</div>', iconSize: [24, 24], iconAnchor: [12, 12] }) }).addTo(this.stopLayer);
+    });
+    } catch (e) {}
+  };
+
+  recomputeWithStops = (stops) => {
+    const ordered = [];
+    let cur = [this.START.lat, this.START.lng];
+    const pool = [...stops];
+    while (pool.length) {
+      pool.sort((a, b) => this.hav(cur, [a.lat, a.lng]) - this.hav(cur, [b.lat, b.lng]));
+      const n = pool.shift(); ordered.push(n); cur = [n.lat, n.lng];
+    }
+    this.setState({ stops: ordered });
+    const wps = [this.START, ...ordered, ...(this.state.route.via || []), this.START];
+    this.fetchRoute(wps).then(r => {
+      this.setState(s => ({ route: { ...s.route, coords: r.coords, distMi: r.distMi }, savedFlag: false }), () => { this.drawRoute(); this.drawStops(); this.reframe(); });
+    });
+  };
+  addStopBiz = (b) => {
+    if (this.state.stops.find(s => s.name === b.name)) { this.toast('Already on the route!'); return; }
+    this.recomputeWithStops([...this.state.stops, b]);
+    this.toast('Added ' + b.name);
+  };
+  removeStop = (name) => { this.recomputeWithStops(this.state.stops.filter(s => s.name !== name)); };
+
+  riderIcon = (acc) => (this.L || window.L).divIcon({ className: '', html: '<div style="position:relative;width:22px;height:22px;"><div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:' + Math.round(acc) + 'px;height:' + Math.round(acc) + 'px;border-radius:50%;background:rgba(14,143,132,.18);border:1px solid rgba(14,143,132,.5);"></div><div style="position:absolute;inset:0;border-radius:50%;background:#0E8F84;border:3px solid #FBF4E4;box-shadow:0 0 0 2.5px #26221B,0 3px 8px rgba(0,0,0,.4);"></div></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
+
+  placeRider = (ll, accPx) => {
+    const L = this.L || window.L;
+    if (!this.rider) this.rider = L.marker(ll, { icon: this.riderIcon(accPx || 22), zIndexOffset: 500 }).addTo(this.map);
+    else { this.rider.setLatLng(ll); this.rider.setIcon(this.riderIcon(accPx || 22)); }
+  };
+  // nearest point on the route + how far along it we are
+  progressAt = (ll) => {
+    const cs = this.state.route.coords;
+    let best = 1e9, bi = 0;
+    for (let i = 0; i < cs.length; i++) { const d = this.hav(cs[i], ll); if (d < best) { best = d; bi = i; } }
+    let along = 0; for (let i = 1; i <= bi; i++) along += this.hav(cs[i - 1], cs[i]);
+    const total = this.lineDist(cs);
+    return { offMi: best, along, remaining: Math.max(0, total - along), frac: total ? along / total : 0 };
+  };
+
+  startRide = () => {
+    if (!this.state.route) return;
+    const cs = this.state.route.coords;
+    this.rideStart = Date.now();
+    this.setState({ riding: true, gps: 'locating', rideStatus: 'FINDING YOU…', followCam: true });
+    this.placeRider(cs[0], 22);
+    this.camMove(() => this.map.setView(cs[0], 16));
+    if (!navigator.geolocation) { this.toast('No GPS on this device — running a demo'); this.simulateRide(); return; }
+    this.watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const ll = [pos.coords.latitude, pos.coords.longitude];
+        const acc = pos.coords.accuracy || 20;
+        // accuracy circle sized in screen px at current zoom
+        const px = Math.max(22, Math.min(160, acc / (40075016.686 * Math.cos(ll[0] * Math.PI / 180) / Math.pow(2, this.map.getZoom() + 8)) * 2));
+        this.placeRider(ll, px);
+        if (this.state.followCam) this.camMove(() => this.map.panTo(ll, { animate: true }));
+        const p = this.progressAt(ll);
+        const speed = pos.coords.speed;
+        const mph = speed != null && speed >= 0 ? ' · ' + (speed * 2.2369).toFixed(0) + ' mph' : '';
+        let msg;
+        if (p.offMi > 0.12) msg = 'OFF ROUTE — ' + this.fmtD(p.offMi) + ' AWAY';
+        else if (p.frac > 0.97) msg = 'YOU MADE IT!';
+        else msg = this.fmtD(p.remaining) + ' TO GO' + mph;
+        this.setState({ gps: 'live', rideStatus: msg });
+        if (p.frac > 0.97 && p.offMi < 0.12 && Date.now() - this.rideStart > 20000) this.endRide(true);
+      },
+      (err) => {
+        const blocked = /permissions policy/i.test(err.message || '');
+        const why = blocked ? 'GPS blocked in this preview frame' : err.code === 1 ? 'Location permission denied' : 'Couldn\u2019t get a GPS fix';
+        this.toast(why + ' — running a demo');
+        this.simulateRide();
+      },
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 12000 }
+    );
+  };
+  simulateRide = () => {
+    if (this.watchId != null) { navigator.geolocation.clearWatch(this.watchId); this.watchId = null; }
+    const cs = this.state.route.coords;
+    this.setState({ gps: 'sim' });
+    let i = 0, tick = 0;
+    const step = Math.max(1, Math.round(cs.length / 400));
+    clearInterval(this.rideTimer);
+    this.rideTimer = setInterval(() => {
+      i += step; tick++;
+      if (i >= cs.length) { this.endRide(true); return; }
+      this.placeRider(cs[i], 22);
+      if (tick % 14 === 0 && this.state.followCam) this.camMove(() => this.map.panTo(cs[i], { animate: true }));
+      const rem = this.state.route.distMi * (1 - i / cs.length);
+      this.setState({ rideStatus: this.fmtD(rem) + ' TO GO (DEMO)' });
+    }, 50);
+  };
+  endRide = (finished) => {
+    clearInterval(this.rideTimer);
+    if (this.watchId != null) { navigator.geolocation.clearWatch(this.watchId); this.watchId = null; }
+    if (this.rider && this.map) this.map.removeLayer(this.rider);
+    this.rider = null;
+    this.setState({ riding: false, gps: null }, () => { this.reframe(); if (finished === true) this.toast('Loop complete. Nice riding!'); });
+  };
+
+  saveRoute = () => {
+    if (!this.state.route) return;
+    if (this.state.savedFlag) { this.toast('Already in the stash!'); return; }
+    const r = this.state.route;
+    const item = { ...r, date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) };
+    const saved = [item, ...this.state.saved];
+    this.setState({ saved, savedFlag: true });
+    localStorage.setItem('scootloop.saved', JSON.stringify(saved));
+    this.toast('Stashed it!');
+  };
+  persistSaved = (saved) => { this.setState({ saved }); localStorage.setItem('scootloop.saved', JSON.stringify(saved)); };
+  persistPrefs = (patch) => {
+    const prefs = { ...this.state.prefs, ...patch };
+    this.setState({ prefs });
+    localStorage.setItem('scootloop.prefs', JSON.stringify(prefs));
+  };
+  toast = (m) => {
+    clearTimeout(this.toastTimer);
+    this.setState({ toast: m });
+    this.toastTimer = setTimeout(() => this.setState({ toast: null }), 1900);
+  };
+  fmtD = (mi) => this.state.prefs.units === 'km' ? (mi * 1.609).toFixed(1) + ' km' : mi.toFixed(1) + ' mi';
+
+  renderVals() {
+    const S = this.state, P = this.props;
+    window.__scootloop = this;
+    const isHome = S.screen === 'home';
+    const ease = S.sheetDrag ? 'none' : 'top .38s cubic-bezier(.65,0,.35,1), height .38s cubic-bezier(.65,0,.35,1)';
+    const geomBase = { position: 'absolute', zIndex: 1, transition: ease, overflow: 'hidden' };
+    const sp = this.sheetPos();
+    const spPct = (sp * 100).toFixed(2) + '%';
+    const bigMap = sp > (this.SNAP_LO + this.SNAP_HI) / 2;
+    let geom;
+    if (isHome) geom = { ...geomBase, left: 0, right: 0, top: 0, height: spPct };
+    else geom = { ...geomBase, left: 0, right: 0, top: 0, bottom: 0 };
+
+    const st = this.STYLES.find(x => x.id === S.style);
+    const styleCards = this.STYLES.map(s => {
+      const sel = s.id === S.style;
+      const base = { border: '2px solid #26221B', borderRadius: 14, padding: '10px 8px', cursor: 'pointer', textAlign: 'left', fontFamily: "'Archivo',sans-serif", display: 'flex', flexDirection: 'column', gap: 5, transition: 'all .12s', background: sel ? '#F8E3C0' : '#FFFDF6', boxShadow: sel ? '3px 3px 0 #26221B' : 'none', transform: sel ? 'translate(-1px,-1px)' : 'none', color: '#26221B' };
+      return {
+        name: s.name, range: s.range[0] + '–' + s.range[1] + ' mi',
+        cardStyle: base,
+        cardStyleB: { ...base, padding: '8px 8px', gap: 4 },
+        dotStyle: { width: 11, height: 11, borderRadius: '50%', background: s.dot, border: '2px solid #26221B', display: 'block' },
+        select: () => this.setState({ style: s.id }),
+      };
+    });
+    const chipDefs = [['short', 'SHORT'], ['med', 'MID'], ['long', 'LONG'], ['custom', 'SET']];
+    const chips = chipDefs.map(([id, label], i) => {
+      const sel = S.chip === id;
+      const v = id === 'custom' ? Math.max(1, Math.min(40, +S.customMi || 10)) : st.range[0] + (st.range[1] - st.range[0]) * [0.15, 0.5, 0.85][i];
+      const mins = Math.round(v / S.prefs.speed * 60);
+      return {
+        label, sub: (S.prefs.units === 'km' ? Math.round(v * 1.609) + 'k' : Math.round(v) + 'mi') + ' · ' + mins + 'm',
+        style: { flex: 1, fontFamily: "'Archivo Black',sans-serif", fontSize: 10, letterSpacing: '.3px', padding: '12px 2px', borderRadius: 999, border: '2px solid #26221B', cursor: 'pointer', background: sel ? '#0E8F84' : '#FFFDF6', color: sel ? '#FBF4E4' : '#26221B', boxShadow: sel ? '2px 2px 0 #26221B' : 'none' },
+        select: () => this.setState({ chip: id }),
+      };
+    });
+
+    const r = S.route;
+    const q = S.searchQ.trim().toLowerCase();
+    const near = (b) => {
+      if (!r) return 0.3;
+      let m = 99; for (let i = 0; i < r.coords.length; i += 6) m = Math.min(m, this.hav(r.coords[i], [b.lat, b.lng]));
+      return m;
+    };
+    const results = this.BIZ.filter(b => !q || b.name.toLowerCase().includes(q) || b.cat.includes(q)).slice(0, 6)
+      .map(b => ({ name: b.name, meta: b.cat + ' · +' + near(b).toFixed(1) + ' mi off-route', add: () => this.addStopBiz(b) }));
+
+    const segStyle = (pct, col) => ({ width: pct + '%', background: col, height: '100%' });
+    const surf = r ? r.surf : [33, 33, 34];
+
+    const segBtn = (sel) => ({ flex: 1, fontFamily: "'Archivo Black',sans-serif", fontSize: 10, letterSpacing: '.5px', padding: '10px 4px', borderRadius: 999, border: '2px solid #26221B', cursor: 'pointer', background: sel ? '#F1740A' : '#FBF4E4', color: '#26221B', boxShadow: sel ? '2px 2px 0 #26221B' : 'none' });
+
+    return {
+      mapRef: this.mapEl, mapWrapStyle: geom,
+      showHome: isHome && !S.generating,
+      sheetStyle: { position: 'absolute', left: 0, right: 0, top: spPct, bottom: 0, background: '#FBF4E4', borderTop: '3px solid #26221B', borderRadius: '26px 26px 0 0', zIndex: 3, boxSizing: 'border-box', padding: '9px 18px calc(env(safe-area-inset-bottom, 0px) + 14px)', display: 'flex', flexDirection: 'column', gap: 9, boxShadow: '0 -8px 22px rgba(38,34,27,.16)', transition: S.sheetDrag ? 'none' : 'top .38s cubic-bezier(.65,0,.35,1)' },
+      gpsBtnStyle: { position: 'absolute', right: 16, top: 'calc(' + spPct + ' - 64px)', zIndex: 3, width: 50, height: 50, borderRadius: '50%', background: S.gpsStart ? '#0E8F84' : '#FFFDF6', color: S.gpsStart ? '#FBF4E4' : '#26221B', border: '3px solid #26221B', boxShadow: '3px 3px 0 #26221B', fontFamily: "'Archivo Black',sans-serif", fontSize: 19, cursor: 'pointer', transition: S.sheetDrag ? 'none' : 'top .38s cubic-bezier(.65,0,.35,1)' },
+      locateMe: () => this.locate(true),
+      sheetHint: bigMap ? 'DRAG UP FOR OPTIONS' : 'DRAG DOWN FOR MORE MAP',
+      showControls: !bigMap,
+      showCompact: bigMap,
+      compactVibe: st.name,
+      compactDot: { width: 12, height: 12, borderRadius: '50%', background: st.dot, border: '2px solid #26221B', display: 'block' },
+      compactFar: (S.chip === 'custom' ? Math.max(1, Math.min(40, +S.customMi || 10)) : Math.round(st.range[0] + (st.range[1] - st.range[0]) * { short: 0.15, med: 0.5, long: 0.85 }[S.chip])) + (S.prefs.units === 'km' ? ' km' : ' mi') + ' · ' + { short: 'short', med: 'mid', long: 'long', custom: 'set' }[S.chip],
+      onSheetDown: this.onSheetDown, onSheetMove: this.onSheetMove, onSheetUp: this.onSheetUp,
+      showResult: S.screen === 'result' && !S.riding && !S.generating,
+      showRiding: S.riding,
+      showAddStop: S.addStop,
+      showSaved: S.screen === 'saved',
+      showSettings: S.screen === 'settings',
+      showGenerating: S.generating,
+      showToast: !!S.toast, toastMsg: S.toast,
+      genMsg: this.MSGS[S.genIdx % this.MSGS.length],
+      startLabel: !S.useGps ? S.prefs.defStart
+        : S.gpsStart ? 'Current Location'
+        : S.gpsErr === 'https' ? 'GPS needs https · ' + S.prefs.defStart
+        : S.gpsErr ? 'Location off · tap to retry'
+        : 'Finding you…',
+      toggleStart: () => {
+        if (S.useGps && !S.gpsStart) { this.locate(true); return; }
+        this.setState(s => ({ useGps: !s.useGps }));
+        this.toast(S.useGps ? 'Starting from your fallback spot' : 'Back to live GPS');
+      },
+      openSaved: () => this.setState({ screen: 'saved' }),
+      openSettings: () => this.setState({ screen: 'settings' }),
+      goHome: () => this.setState({ screen: 'home', addStop: false }),
+      deckCards: (() => {
+        const D = S.deck.slice(0, 3);
+        return D.map((r, i) => {
+          const top = i === 0;
+          const rot = top ? Math.max(-14, Math.min(14, S.dx / 12)) : (i === 1 ? 2.5 : -3);
+          const lift = top ? 0 : i * 10;
+          const st2 = this.STYLES.find(x => x.id === r.styleId) || this.STYLES[0];
+          return {
+            key: r.id,
+            name: r.name, badge: r.badge, dist: this.fmtD(r.distMi),
+            mins: Math.round(r.distMi / S.prefs.speed * 60) + ' min',
+            preview: this.previewFor(r),
+            stats: [
+              { k: 't', label: 'TURNS', value: r.turns != null ? String(r.turns) : '—', note: r.turns != null ? (r.turns / Math.max(1, r.distMi)).toFixed(1) + ' per mile' : '' },
+              { k: 's', label: 'STRAIGHTAWAY', value: r.maxRunMi != null ? this.fmtD(r.maxRunMi) : '—', note: 'longest no-turn run' },
+              { k: 'c', label: 'CLIMB', value: r.climbFt != null ? r.climbFt + ' ft' : '—', note: r.peakFt != null ? 'peak ' + r.peakFt + ' ft' : '' },
+              { k: 'o', label: 'FARTHEST OUT', value: r.outMi != null ? this.fmtD(r.outMi) : '—', note: 'from your start' },
+            ],
+            wxLine: S.weather ? S.weather.temp + '\u00B0 ' + S.weather.label.toLowerCase() + ' · ' + S.weather.wind + ' mph ' + (S.weather.dir || '') + (S.weather.sunset ? ' · sunset ' + S.weather.sunset : '') : 'weather offline',
+            badgeStyle: { fontFamily: "'Archivo Black',sans-serif", fontSize: 9, letterSpacing: '1px', background: this.TAGDOT[r.tag] || st2.dot, color: '#FBF4E4', border: '2px solid #26221B', borderRadius: 999, padding: '4px 9px', whiteSpace: 'nowrap' },
+            barLane: { width: r.surf[0] + '%', background: '#F1740A' },
+            barPath: { width: r.surf[1] + '%', background: '#0E8F84' },
+            barStreet: { width: r.surf[2] + '%', background: '#D8C9A5' },
+            surfText: r.surf[0] + '% lane · ' + r.surf[1] + '% path · ' + r.surf[2] + '% quiet st',
+            style: {
+              position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, zIndex: 10 - i,
+              display: 'flex', flexDirection: 'column',
+              background: '#FFFDF6', border: '3px solid #26221B', borderRadius: 22,
+              boxShadow: top ? '6px 6px 0 #26221B' : '4px 4px 0 rgba(38,34,27,.45)',
+              padding: '13px 15px 15px', boxSizing: 'border-box', overflow: 'hidden',
+              transform: 'translate(' + (top ? S.dx : 0) + 'px,' + (top ? S.dy : lift) + 'px) rotate(' + rot + 'deg) scale(' + (top ? 1 : 1 - i * 0.035) + ')',
+              transition: (top && S.dragging) ? 'none' : 'transform .22s ease-out, box-shadow .2s',
+              touchAction: 'none', cursor: top ? 'grab' : 'default', userSelect: 'none',
+            },
+            onDown: top ? this.onCardDown : null,
+            onMove: top ? this.onCardMove : null,
+            onUp: top ? this.onCardUp : null,
+            stashStamp: { position: 'absolute', top: 18, left: 16, fontFamily: "'Archivo Black',sans-serif", fontSize: 20, letterSpacing: '1px', color: '#0E8F84', border: '4px solid #0E8F84', borderRadius: 10, padding: '4px 10px', transform: 'rotate(-14deg)', opacity: top ? Math.max(0, Math.min(1, S.dx / 95)) : 0, pointerEvents: 'none' },
+            nopeStamp: { position: 'absolute', top: 18, right: 16, fontFamily: "'Archivo Black',sans-serif", fontSize: 20, letterSpacing: '1px', color: '#B4472E', border: '4px solid #B4472E', borderRadius: 10, padding: '4px 10px', transform: 'rotate(14deg)', opacity: top ? Math.max(0, Math.min(1, -S.dx / 95)) : 0, pointerEvents: 'none' },
+            rideStamp: { position: 'absolute', bottom: 18, left: '50%', marginLeft: -52, fontFamily: "'Archivo Black',sans-serif", fontSize: 18, letterSpacing: '1px', color: '#F1740A', border: '4px solid #F1740A', borderRadius: 10, padding: '4px 10px', opacity: top ? Math.max(0, Math.min(1, -S.dy / 110)) : 0, pointerEvents: 'none' },
+          };
+        });
+      })(),
+      showDeck: S.screen === 'deck' && !S.generating,
+      deckEmpty: S.screen === 'deck' && !S.generating && S.deck.length === 0,
+      hasDeck: S.deck.length > 0,
+      backToDeck: () => this.setState({ screen: 'deck', addStop: false }),
+      deckCount: S.deck.length ? S.deck.length + ' fresh' : 'cooking…',
+      swipeLeft: () => this.commitSwipe('left'),
+      swipeRight: () => this.commitSwipe('right'),
+      swipeUp: () => this.commitSwipe('up'),
+      moreCards: () => this.generateDeck(),
+      styleCards, chips,
+      showCustom: S.chip === 'custom',
+      customMi: S.customMi,
+      onCustomMi: (e) => this.setState({ customMi: e.target.value.replace(/[^0-9.]/g, '') }),
+      customUnit: S.prefs.units === 'km' ? 'KM' : 'MI',
+      customEta: 'about ' + Math.round(Math.max(1, Math.min(40, +S.customMi || 10)) / S.prefs.speed * 60) + ' min at ' + (S.prefs.units === 'km' ? Math.round(S.prefs.speed * 1.609) + ' km/h' : S.prefs.speed + ' mph'),
+      generate: () => this.generate(),
+      reroll: () => this.generate({ reroll: true }),
+      nope: () => { this.toast('Noted — dodging those streets'); setTimeout(() => this.generate({ reroll: true }), 700); },
+      saveRoute: this.saveRoute, saveLabel: S.savedFlag ? 'SAVED!' : 'SAVE',
+      openAddStop: () => this.setState({ addStop: true }),
+      closeAddStop: () => this.setState({ addStop: false }),
+      startRide: this.startRide, endRide: () => this.endRide(false),
+      rideStatus: S.rideStatus || 'ROLLING OUT…',
+      gpsLabel: S.gps === 'live' ? '● LIVE GPS' : S.gps === 'sim' ? '○ DEMO MODE' : '◌ LOCATING…',
+      gpsStyle: { fontFamily: "'Archivo Black',sans-serif", fontSize: 9, letterSpacing: '1px', border: '2px solid #26221B', borderRadius: 999, padding: '5px 10px', background: S.gps === 'live' ? '#0E8F84' : '#FBF4E4', color: S.gps === 'live' ? '#FBF4E4' : '#8A7F68' },
+      recenter: () => { this.setState({ followCam: true }); if (this.rider && this.map) this.camMove(() => this.map.setView(this.rider.getLatLng(), 16, { animate: true })); },
+      camLocked: S.followCam,
+      camLabel: S.followCam ? '\u25C9 LOCKED' : '\u2725 FREE',
+      camStyle: { pointerEvents: 'auto', fontFamily: "'Archivo Black',sans-serif", fontSize: 10, letterSpacing: '1px', border: '2px solid #26221B', borderRadius: 999, padding: '8px 12px', cursor: 'pointer', background: S.followCam ? '#0E8F84' : '#FBF4E4', color: S.followCam ? '#FBF4E4' : '#26221B', boxShadow: '3px 3px 0 #26221B' },
+      toggleCam: () => { const on = !this.state.followCam; this.setState({ followCam: on }, () => { if (on) this.reframe(true); }); },
+      startLabelGps: S.gpsStart ? 'Current Location · live GPS' : null,
+      routeName: r ? r.name : '', routeBadge: r ? r.badge : '',
+      badgeStyle: { fontFamily: "'Archivo Black',sans-serif", fontSize: 9, letterSpacing: '1px', background: r ? (this.TAGDOT[r.tag] || (this.STYLES.find(x => x.id === r.styleId) || st).dot) : '#0E8F84', color: '#FBF4E4', border: '2px solid #26221B', borderRadius: 999, padding: '4px 9px', whiteSpace: 'nowrap' },
+      routeExtras: r ? [
+        (r.turns != null ? r.turns + ' turns' : null),
+        (r.maxRunMi != null ? this.fmtD(r.maxRunMi) + ' straightaway' : null),
+        (r.climbFt != null ? r.climbFt + ' ft climb' : null),
+        (r.outMi != null ? this.fmtD(r.outMi) + ' out' : null),
+        (S.weather ? S.weather.temp + '\u00B0 · ' + S.weather.wind + ' mph ' + (S.weather.dir || '') : null),
+      ].filter(Boolean).join('  ·  ') : '',
+      routeDist: r ? this.fmtD(r.distMi) : '', routeTime: r ? Math.round(r.distMi / S.prefs.speed * 60) + ' min' : '',
+      stopCount: S.stops.length ? S.stops.length + (S.stops.length === 1 ? ' stop' : ' stops') : 'no stops',
+      barLane: segStyle(surf[0], '#F1740A'), barPath: segStyle(surf[1], '#0E8F84'), barStreet: segStyle(surf[2], '#D8C9A5'),
+      pctLane: surf[0] + '%', pctPath: surf[1] + '%', pctStreet: surf[2] + '%',
+      searchQ: S.searchQ, onSearch: (e) => this.setState({ searchQ: e.target.value }),
+      results,
+      hasStops: S.stops.length > 0,
+      stopsList: S.stops.map((s, i) => ({ n: i + 1, name: s.name, remove: () => this.removeStop(s.name) })),
+      hasSaved: S.saved.length > 0, noSaved: S.saved.length === 0,
+      savedList: S.saved.map(sv => ({
+        name: sv.name,
+        meta: sv.badge + ' · ' + this.fmtD(sv.distMi) + ' · saved ' + sv.date,
+        load: () => this.setState({ route: { ...sv }, screen: 'result', savedFlag: true, stops: [], riding: false }, () => { this.drawRoute(); this.drawStops(); setTimeout(() => { this.map && this.map.invalidateSize(); this.reframe(); }, 520); }),
+        similar: () => { this.setState({ style: sv.styleId }); this.generate({ style: sv.styleId }); },
+        del: () => this.persistSaved(S.saved.filter(x => x.id !== sv.id)),
+      })),
+      defStart: S.prefs.defStart, onDefStart: (e) => this.persistPrefs({ defStart: e.target.value }),
+      setPaved: () => this.persistPrefs({ surface: 'paved' }), setHard: () => this.persistPrefs({ surface: 'hard' }),
+      pavedStyle: segBtn(S.prefs.surface === 'paved'), hardStyle: segBtn(S.prefs.surface === 'hard'),
+      setMi: () => this.persistPrefs({ units: 'mi' }), setKm: () => this.persistPrefs({ units: 'km' }),
+      miStyle: segBtn(S.prefs.units === 'mi'), kmStyle: segBtn(S.prefs.units === 'km'),
+      speedVal: S.prefs.speed, onSpeed: (e) => this.persistPrefs({ speed: +e.target.value }),
+      speedLabel: S.prefs.units === 'km' ? Math.round(S.prefs.speed * 1.609) + ' km/h' : S.prefs.speed + ' mph',
+      clearSaved: () => { this.persistSaved([]); this.toast('Stash cleared'); },
+      showDirections: S.directions && !!r,
+      openDirections: () => this.setState({ directions: true }),
+      closeDirections: () => this.setState({ directions: false }),
+      openGoogle: this.openGoogle, openApple: this.openApple,
+      dirSummary: r ? r.name + ' · ' + this.fmtD(r.distMi) + ' · ' + (r.turns != null ? r.turns + ' turns' : 'loop') : '',
+      hasDirs: !!(r && r.steps && r.steps.length),
+      noDirs: !(r && r.steps && r.steps.length),
+      dirList: (r && r.steps ? r.steps.filter(x => x.turn || x.distMi > 0.05) : []).map((x, i) => ({
+        n: i + 1, text: x.text,
+        dist: x.distMi >= 0.1 ? this.fmtD(x.distMi) : Math.max(50, Math.round(x.distMi * 5280 / 10) * 10) + ' ft',
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>
